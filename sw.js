@@ -1133,14 +1133,19 @@ async function warmMonacoAsset(cache, rel) {
       await cache.delete(localUrl);
       console.warn("[n3xn Monaco] Discarded invalid cached asset; fetching the pinned package copy:", rel);
     }
-    if (rel === "languages.json") {
-      const local = await fetch(localUrl, { cache: "no-cache" });
-      if (local.ok && !(local.headers.get("content-type") || "").includes("text/html")) {
-        await cache.put(localUrl, local.clone());
-        return true;
-      }
-      throw new Error("Local Monaco language registry is missing");
+    // Prefer the repository's local Monaco 0.52.0 runtime for every core
+    // asset. Only use the pinned CDN repair path when a local file is absent
+    // or invalid; languages.json remains strictly local.
+    const local = await fetch(localUrl, { cache: "no-cache" });
+    if (await isValidMonacoAsset(local, rel)) {
+      await cache.put(localUrl, local.clone());
+      return true;
     }
+    if (rel === "languages.json") {
+      throw new Error("Local Monaco language registry is missing or invalid");
+    }
+    console.warn("[n3xn Monaco] Local asset missing or invalid; trying pinned package:", rel);
+
     const remote = await fetch(MONACO_PACKAGE_BASE + rel, {
       mode: "cors", credentials: "omit", redirect: "follow"
     });

@@ -27,6 +27,9 @@
   Content-Type: application/manifest+json; charset=utf-8
   Cache-Control: no-transform
 
+/monaco/*
+  Cache-Control: public, max-age=31536000, no-transform
+
 /__monaco__/*
   Cache-Control: public, max-age=31536000, no-transform
 
