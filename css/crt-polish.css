@@ -121,63 +121,6 @@ input:focus, select:focus, textarea:focus {
 }
 .monaco-editor .minimap:hover { opacity: 1; }
 
-/* Visual treatment only for Monaco's body-portaled information widgets.
-   Keep native positioning, stacking, hit-testing, and context-menu behavior. */
-.monaco-hover,
-.suggest-widget,
-.parameter-hints-widget {
-  color: #dce6f5;
-  background: #05070c;
-  border: 1px solid #303b4d;
-  border-radius: 5px;
-  box-shadow: 0 12px 32px rgba(0,0,0,.65), 0 0 14px rgba(40,107,255,.12);
-}
-.monaco-hover a,
-.suggest-widget a,
-.parameter-hints-widget a {
-  color: #79aaff;
-}
-.monaco-hover .hover-contents,
-.monaco-hover .markdown-hover,
-.parameter-hints-widget .signature {
-  color: #dce6f5;
-}
-
-/* Monaco suggestion and right-click menus: restore readable native menu
-   surfaces without changing widget placement, z-index, or event handling. */
-.suggest-widget,
-.suggest-widget .monaco-list,
-.suggest-widget .monaco-list-rows,
-.suggest-widget .monaco-list-row,
-.monaco-menu-container,
-.monaco-menu,
-.monaco-menu .monaco-action-bar,
-.monaco-menu .action-item,
-.context-view .monaco-menu {
-  color: #dce6f5 !important;
-  background-color: #05070c !important;
-}
-.suggest-widget .monaco-list-row,
-.monaco-menu .action-item .action-label {
-  color: #dce6f5 !important;
-}
-.suggest-widget .monaco-list-row.focused,
-.suggest-widget .monaco-list-row.selected,
-.monaco-menu .action-item.focused .action-label,
-.monaco-menu .action-item:hover .action-label {
-  color: #ffffff !important;
-  background-color: rgba(40,107,255,.22) !important;
-}
-.monaco-menu-container,
-.monaco-menu {
-  border: 1px solid #303b4d !important;
-  border-radius: 5px !important;
-  box-shadow: 0 12px 32px rgba(0,0,0,.72), 0 0 14px rgba(40,107,255,.12) !important;
-}
-.monaco-menu .action-item .action-label::before {
-  color: #79aaff !important;
-}
-
 .screen:not(.hidden) { animation: n3xn-screen-in 260ms var(--n3xn-ease) both; }
 @keyframes n3xn-screen-in {
   from { opacity: .72; transform: translateY(4px) scale(.998); }
