@@ -100,9 +100,20 @@ input:focus, select:focus, textarea:focus {
   contain: style;
 }
 
-/* Let Monaco's hover escape the editor's stacking context and cover the topbar.
-   Keep the welcome overlay above the editor, while leaving suggestions and
-   context menus on Monaco's native stacking order. */
+/* Let only the editing workspace's overflow reach the topbar.
+   Monaco's own hover gets the elevated layer; suggestion and context-menu
+   widgets retain their native stacking order. */
+.main-layout.editing-mode {
+  position: relative;
+  z-index: 11;
+  overflow: visible;
+}
+.main-layout.editing-mode .workspace,
+.main-layout.editing-mode .editor-area,
+.main-layout.editing-mode .editor-split,
+.main-layout.editing-mode #monaco-container {
+  overflow: visible;
+}
 #editor-split {
   isolation: auto;
 }
