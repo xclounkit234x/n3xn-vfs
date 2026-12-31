@@ -105,7 +105,6 @@ input:focus, select:focus, textarea:focus {
 .monaco-hover,
 .suggest-widget,
 .parameter-hints-widget {
-  z-index: 900 !important;
   /* These widgets are portaled to body, outside the editor's theme scope. */
   background: #05070c !important;
   background-color: #05070c !important;
