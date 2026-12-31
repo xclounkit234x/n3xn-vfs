@@ -96,8 +96,7 @@ input:focus, select:focus, textarea:focus {
 
 #monaco-container {
   background: #000 !important;
-  /* Paint containment clips Monaco hover and suggestion overflow widgets. */
-  contain: layout style;
+  contain: layout paint style;
 }
 
 /* Monaco/Biome information widgets live above workspace chrome, but below
