@@ -100,8 +100,15 @@ input:focus, select:focus, textarea:focus {
   contain: style;
 }
 
-/* Only hover/documentation popups get an elevated layer.
-   Completion and context-menu widgets keep Monaco's native stacking. */
+/* Let Monaco's hover escape the editor's stacking context and cover the topbar.
+   Keep the welcome overlay above the editor, while leaving suggestions and
+   context menus on Monaco's native stacking order. */
+#editor-split {
+  isolation: auto;
+}
+#monaco-container {
+  z-index: auto !important;
+}
 #monaco-container .monaco-editor .monaco-hover {
   z-index: 900 !important;
 }
