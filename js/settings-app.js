@@ -6,6 +6,7 @@ import { listThemes, applyAppTheme, loadSavedAppTheme, APP_THEMES } from "./them
 import { getCompressionLevel, setCompressionLevel, LEVELS } from "./compress.js";
 import { VERSION_LABEL } from "./version.js";
 import { defineExtraThemes } from "./monaco-settings.js";
+import { t as i18nT } from "./i18n.js";
 
 const LS_MONACO = "n3xn_monaco_prefs";
 const LS_CM = "n3xn_cm_prefs";
@@ -179,72 +180,72 @@ export function renderSettingsUI(root) {
   try { savedTheme = localStorage.getItem("n3xn_app_theme") || savedTheme; } catch (_) {}
 
   root.innerHTML =
-    "<section class=\"settings-section\" id=\"sec-theme\"><h2>App + editor themes (" + themes.length + ")</h2>" +
-    "<p class=\"muted\">Themes map CSS vars + Monaco colors.</p><div class=\"theme-grid\" id=\"theme-grid\"></div></section>" +
-    "<section class=\"settings-section\" id=\"sec-engine\"><h2>Default editor engine</h2>" +
+    "<section class=\"settings-section\" id=\"sec-theme\"><h2>" + i18nT("settingsPage.appThemes") + " (" + themes.length + ")</h2>" +
+    "<p class=\"muted\">" + i18nT("settingsPage.themeDescription") + "</p><div class=\"theme-grid\" id=\"theme-grid\"></div></section>" +
+    "<section class=\"settings-section\" id=\"sec-engine\"><h2>" + i18nT("settingsPage.defaultEngine") + "</h2>" +
     "<label class=\"check-row\"><input type=\"radio\" name=\"engine\" value=\"monaco\" " + (m.editors === "monaco" ? "checked" : "") + "/> Monaco</label>" +
     "<label class=\"check-row\"><input type=\"radio\" name=\"engine\" value=\"codemirror\" " + (m.editors === "codemirror" ? "checked" : "") + "/> CodeMirror 6</label>" +
     "<div class=\"preset-row\" id=\"preset-row\"></div></section>" +
-    "<section class=\"settings-section\" id=\"sec-monaco\"><h2>Monaco — advanced</h2>" +
+    "<section class=\"settings-section\" id=\"sec-monaco\"><h2>" + i18nT("settingsPage.monacoAdvanced") + "</h2>" +
     "<div class=\"settings-grid\" id=\"monaco-fields\"></div>" +
     "<div class=\"settings-grid\" id=\"monaco-checks\" style=\"margin-top:10px\"></div>" +
-    "<button type=\"button\" class=\"btn primary\" id=\"btn-save-monaco\">Apply Monaco settings</button>" +
-    "<button type=\"button\" class=\"btn\" id=\"btn-reset-monaco\">Reset Monaco defaults</button></section>" +
-    "<section class=\"settings-section\" id=\"sec-cm\"><h2>CodeMirror 6 — advanced</h2>" +
+    "<button type=\"button\" class=\"btn primary\" id=\"btn-save-monaco\">" + i18nT("settingsPage.applyMonaco") + "</button>" +
+    "<button type=\"button\" class=\"btn\" id=\"btn-reset-monaco\">" + i18nT("settingsPage.resetMonaco") + "</button></section>" +
+    "<section class=\"settings-section\" id=\"sec-cm\"><h2>" + i18nT("settingsPage.cmAdvanced") + "</h2>" +
     "<div class=\"settings-grid\" id=\"cm-fields\"></div>" +
     "<div class=\"settings-grid\" id=\"cm-checks\"></div>" +
-    "<button type=\"button\" class=\"btn primary\" id=\"btn-save-cm\">Apply CodeMirror settings</button>" +
-    "<button type=\"button\" class=\"btn\" id=\"btn-reset-cm\">Reset CM defaults</button></section>" +
-    "<section class=\"settings-section\" id=\"sec-storage\"><h2>Filesystem storage</h2>" +
+    "<button type=\"button\" class=\"btn primary\" id=\"btn-save-cm\">" + i18nT("settingsPage.applyCm") + "</button>" +
+    "<button type=\"button\" class=\"btn\" id=\"btn-reset-cm\">" + i18nT("settingsPage.resetCm") + "</button></section>" +
+    "<section class=\"settings-section\" id=\"sec-storage\"><h2>" + i18nT("settingsPage.filesystem") + "</h2>" +
     "<p class=\"muted\">Encrypted file payloads: OPFS · Account and filesystem metadata: IndexedDB · Account index: LocalStorage.</p>" +
     "<div id=\"opfs-status\" class=\"storage-status\">Checking local storage support…</div></section>" +
-    "<section class=\"settings-section\" id=\"sec-compress\"><h2>Storage compression</h2>" +
+    "<section class=\"settings-section\" id=\"sec-compress\"><h2>" + i18nT("settingsPage.compression") + "</h2>" +
     "<p class=\"muted\">Default off.</p><select id=\"compress-level\"></select></section>" +
-    "<section class=\"settings-section\" id=\"sec-security\"><h2>Credential security</h2>" +
+    "<section class=\"settings-section\" id=\"sec-security\"><h2>" + i18nT("settingsPage.security") + "</h2>" +
     "<label class=\"check-row\"><input type=\"checkbox\" id=\"allow-device-password-save-settings\"/> Allow this device to save passwords</label>" +
     "<p class=\"muted\">Off by default. When enabled, supported browsers may offer to save n3xn login credentials. n3xn never stores your browser-saved credentials.</p></section>" +
-    "<section class=\"settings-section\" id=\"sec-cloak\"><h2>Privacy & device compatibility</h2>" +
+    "<section class=\"settings-section\" id=\"sec-cloak\"><h2>" + i18nT("settingsPage.privacy") + "</h2>" +
     "<p class=\"muted\">n3xn detects actual browser capabilities and installed-app display mode. It does not disguise the page or bypass browser/device-management controls.</p>" +
     "<div id=\"n3xn-device-status\" class=\"storage-status\">Checking browser capabilities…</div></section>" +
-    "<section class=\"settings-section\" id=\"sec-mc\"><h2>Links</h2>" +
+    "<section class=\"settings-section\" id=\"sec-mc\"><h2>" + i18nT("settingsPage.links") + "</h2>" +
     "<a class=\"btn primary\" href=\"/mc/index.html\">Minecraft</a> " +
     "<a class=\"btn primary\" href=\"/jspaint/\">JSPaint</a> " +
     "<a class=\"btn\" href=\"/cloaker/\">Cloaker</a> " +
     "<a class=\"btn\" href=\"/explorer/\">Explorer</a> " +
     "<a class=\"btn\" href=\"/connectors/\">Connectors</a> " +
-    "<a class=\"btn\" href=\"/\">Back to VFS</a></section>";
+    "<a class=\"btn\" href=\"/\">" + i18nT("settingsPage.backToVfs") + "</a></section>";
 
   // Monaco fields
   const mf = root.querySelector("#monaco-fields");
   mf.innerHTML =
-    field("Font size", "<input type=\"number\" id=\"m-fontSize\" min=\"10\" max=\"32\" value=\"" + m.fontSize + "\"/>") +
-    field("Line height", "<input type=\"number\" id=\"m-lineHeight\" min=\"14\" max=\"48\" value=\"" + m.lineHeight + "\"/>") +
-    field("Tab size", "<input type=\"number\" id=\"m-tabSize\" min=\"1\" max=\"8\" value=\"" + m.tabSize + "\"/>") +
-    field("Font family", "<input type=\"text\" id=\"m-fontFamily\" value=\"" + escVal(m.fontFamily) + "\"/>") +
-    field("Word wrap", "<select id=\"m-wordWrap\"><option value=\"off\">off</option><option value=\"on\">on</option></select>") +
-    field("Line numbers", "<select id=\"m-lineNumbers\"><option value=\"on\">on</option><option value=\"off\">off</option><option value=\"relative\">relative</option></select>");
+    field(i18nT("settingsPage.fontSize"), "<input type=\"number\" id=\"m-fontSize\" min=\"10\" max=\"32\" value=\"" + m.fontSize + "\"/>") +
+    field(i18nT("settingsPage.lineHeight"), "<input type=\"number\" id=\"m-lineHeight\" min=\"14\" max=\"48\" value=\"" + m.lineHeight + "\"/>") +
+    field(i18nT("settingsPage.tabSize"), "<input type=\"number\" id=\"m-tabSize\" min=\"1\" max=\"8\" value=\"" + m.tabSize + "\"/>") +
+    field(i18nT("settingsPage.fontFamily"), "<input type=\"text\" id=\"m-fontFamily\" value=\"" + escVal(m.fontFamily) + "\"/>") +
+    field(i18nT("settingsPage.wordWrap"), "<select id=\"m-wordWrap\"><option value=\"off\">off</option><option value=\"on\">on</option></select>") +
+    field(i18nT("settingsPage.lineNumbers"), "<select id=\"m-lineNumbers\"><option value=\"on\">on</option><option value=\"off\">off</option><option value=\"relative\">relative</option></select>");
   const mc = root.querySelector("#monaco-checks");
   mc.innerHTML =
-    check("m-fontLigatures", "Font ligatures", m.fontLigatures) +
-    check("m-minimap", "Minimap", m.minimap) +
-    check("m-smooth", "Smooth scrolling", m.smoothScrolling) +
-    check("m-sticky", "Sticky scroll", m.stickyScroll) +
-    check("m-brackets", "Bracket pair colorization", m.bracketPairColorization) +
-    check("m-wheelZoom", "Mouse-wheel zoom", m.mouseWheelZoom);
+    check("m-fontLigatures", i18nT("settingsPage.fontLigatures"), m.fontLigatures) +
+    check("m-minimap", i18nT("settingsPage.minimap"), m.minimap) +
+    check("m-smooth", i18nT("settingsPage.smoothScrolling"), m.smoothScrolling) +
+    check("m-sticky", i18nT("settingsPage.stickyScroll"), m.stickyScroll) +
+    check("m-brackets", i18nT("settingsPage.bracketColors"), m.bracketPairColorization) +
+    check("m-wheelZoom", i18nT("settingsPage.wheelZoom"), m.mouseWheelZoom);
 
   const cf = root.querySelector("#cm-fields");
   cf.innerHTML =
-    field("Font size", "<input type=\"number\" id=\"c-fontSize\" min=\"10\" max=\"32\" value=\"" + c.fontSize + "\"/>") +
-    field("Tab size", "<input type=\"number\" id=\"c-tabSize\" min=\"1\" max=\"8\" value=\"" + c.tabSize + "\"/>") +
-    field("Font family", "<input type=\"text\" id=\"c-fontFamily\" value=\"" + escVal(c.fontFamily) + "\"/>");
+    field(i18nT("settingsPage.fontSize"), "<input type=\"number\" id=\"c-fontSize\" min=\"10\" max=\"32\" value=\"" + c.fontSize + "\"/>") +
+    field(i18nT("settingsPage.tabSize"), "<input type=\"number\" id=\"c-tabSize\" min=\"1\" max=\"8\" value=\"" + c.tabSize + "\"/>") +
+    field(i18nT("settingsPage.fontFamily"), "<input type=\"text\" id=\"c-fontFamily\" value=\"" + escVal(c.fontFamily) + "\"/>");
   const cc = root.querySelector("#cm-checks");
   cc.innerHTML =
-    check("c-lineNumbers", "Line numbers", c.lineNumbers) +
-    check("c-lineWrapping", "Line wrapping", c.lineWrapping) +
-    check("c-activeLine", "Highlight active line", c.highlightActiveLine) +
-    check("c-fold", "Fold gutter", c.foldGutter) +
-    check("c-auto", "Autocompletion", c.autocompletion) +
-    check("c-dark", "Dark theme", c.dark);
+    check("c-lineNumbers", i18nT("settingsPage.lineNumbers"), c.lineNumbers) +
+    check("c-lineWrapping", i18nT("settingsPage.lineWrapping"), c.lineWrapping) +
+    check("c-activeLine", i18nT("settingsPage.activeLine"), c.highlightActiveLine) +
+    check("c-fold", i18nT("settingsPage.foldGutter"), c.foldGutter) +
+    check("c-auto", i18nT("settingsPage.autocompletion"), c.autocompletion) +
+    check("c-dark", i18nT("settingsPage.darkTheme"), c.dark);
 
   const opfsStatus = root.querySelector("#opfs-status");
   import("./db.js").then((storageDb) => storageDb.getStorageStatus()).then((status) => {

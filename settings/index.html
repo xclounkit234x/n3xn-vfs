@@ -157,27 +157,41 @@
 <body data-n3xn="safe">
   <div class="settings-shell">
     <header class="settings-top">
-      <strong>Settings <small class="n3xn-version">4.0.102-beta</small></strong>
+      <strong><span data-i18n="settings">Settings</span> <small class="n3xn-version">4.0.102-beta</small></strong>
       <nav class="nav-pills">
-        <a href="#sec-theme">Themes</a>
-        <a href="#sec-engine">Engine</a>
-        <a href="#sec-monaco">Monaco</a>
-        <a href="#sec-cm">CodeMirror</a>
-        <a href="#sec-compress">Compress</a>
-        <a href="#sec-mc">Minecraft</a>
+        <a href="#sec-theme" data-i18n="themes">Themes</a>
+        <a href="#sec-engine" data-i18n="engine">Engine</a>
+        <a href="#sec-monaco" data-i18n="monaco">Monaco</a>
+        <a href="#sec-cm" data-i18n="codemirror">CodeMirror</a>
+        <a href="#sec-compress" data-i18n="compress">Compress</a>
+        <a href="#sec-mc" data-i18n="minecraft">Minecraft</a>
       </nav>
       <span style="flex:1"></span>
-      <a href="/cloaker/">Cloaker</a>
-      <a href="/connectors/">Connectors</a>
-      <a href="/explorer/">Explorer</a>
-      <a href="/">VFS</a>
+      <a href="/cloaker/" data-i18n="cloaker">Cloaker</a>
+      <a href="/connectors/" data-i18n="connectors">Connectors</a>
+      <a href="/explorer/" data-i18n="explorer">Explorer</a>
+      <a href="/" data-i18n="vfs">VFS</a>
+      <span id="settings-language-control"></span>
     </header>
     <div class="settings-scroll">
       <div id="settings-root"></div>
     </div>
   </div>
+  <script src="../vendor/i18next/i18next.min.js"></script>
   <script type="module">
+    import { i18nReady, mountLanguageSelector, t } from "../js/i18n.js";
+
     const root = document.getElementById("settings-root");
+
+    function applyHeaderTranslations() {
+      document.querySelectorAll("[data-i18n]").forEach(element => {
+        element.textContent = t(element.dataset.i18n);
+      });
+    }
+
+    await i18nReady;
+    mountLanguageSelector(document.getElementById("settings-language-control"));
+    applyHeaderTranslations();
     function fail(e) {
       console.error("[settings]", e);
       if (root) root.innerHTML = "<section class=\"settings-section\"><h2>Settings failed to load</h2><p class=\"muted\">" +
@@ -191,6 +205,41 @@
       try { loadSavedAppTheme(); } catch (_) {}
       try { applyVersionToDom(); } catch (_) {}
       renderSettingsUI(root);
+
+      function rerenderLocalizedSettings() {
+        const saved = Array.from(root.querySelectorAll("input, select, textarea"), el => ({
+          id: el.id,
+          name: el.name,
+          type: el.type,
+          value: el.value,
+          checked: el.checked
+        }));
+
+        renderSettingsUI(root);
+
+        for (const item of saved) {
+          let el = item.id ? document.getElementById(item.id) : null;
+          if (!el && item.name) {
+            el = Array.from(root.querySelectorAll("[name]")).find(
+              candidate => candidate.name === item.name &&
+                (item.type !== "radio" || candidate.value === item.value)
+            );
+          }
+          if (!el) continue;
+          if (item.type === "radio") {
+            if (item.checked) el.checked = true;
+          } else if (item.type === "checkbox") {
+            el.checked = item.checked;
+          } else {
+            el.value = item.value;
+          }
+        }
+      }
+
+      globalThis.i18next.on("languageChanged", () => {
+        applyHeaderTranslations();
+        rerenderLocalizedSettings();
+      });
       try { registerMonacoThemesFromCatalog(); } catch (_) {}
     } catch (e) { fail(e); }
   </script>

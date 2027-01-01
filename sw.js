@@ -680,6 +680,8 @@ const SHELL_URLS = [
   "./",
   "./index.html",
   "./jszip/jszip.min.js",
+  "./vendor/i18next/i18next.min.js",
+  "./js/i18n.js",
   "./preinstalled.json",
   "./theme/",
   "./theme/index.html",
