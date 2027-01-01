@@ -1027,14 +1027,18 @@ function open_from_file(file, source_file_handle) {
 	// Try loading as an image file first, then as a palette file, but show a combined error message if both fail.
 	read_image_file(file, (as_image_error, image_info) => {
 		if (as_image_error) {
-			AnyPalette.loadPalette(file, (as_palette_error, new_palette) => {
-				if (as_palette_error) {
-					show_file_format_errors({ as_image_error, as_palette_error });
-					return;
-				}
-				palette = new_palette.map((color) => color.toString());
-				$colorbox.rebuild_palette();
-				window.console?.log(`Loaded palette: ${palette.map(() => "%c█").join("")}`, ...palette.map((color) => `color: ${color};`));
+			file.arrayBuffer().then((data) => {
+				AnyPalette.loadPalette({ data, fileName: file.name || "untitled" }, (as_palette_error, new_palette) => {
+					if (as_palette_error) {
+						show_file_format_errors({ as_image_error, as_palette_error });
+						return;
+					}
+					palette = new_palette.map((color) => color.toString());
+					$colorbox.rebuild_palette();
+					window.console?.log(`Loaded palette: ${palette.map(() => "%c█").join("")}`, ...palette.map((color) => `color: ${color};`));
+				});
+			}, (as_palette_error) => {
+				show_file_format_errors({ as_image_error, as_palette_error });
 			});
 			return;
 		}
