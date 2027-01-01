@@ -64,7 +64,8 @@ Eruda's official plugin list and API:
 - [Eruda documentation](https://eruda.liriliri.io/docs/)
 - [Plugin API](https://eruda.liriliri.io/docs/plugin.html)
 
-The app loads pinned browser plugins through `/eruda-plugins/` and caches them in the service worker:
+The app loads nine version-pinned browser plugin bundles committed in `eruda-plugins/`.
+The service worker serves and caches these same-origin repository assets exclusively; it has no CDN fallback for Eruda plugins:
 - eruda-code
 - eruda-monitor
 - eruda-features

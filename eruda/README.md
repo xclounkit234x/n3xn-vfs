@@ -1,15 +1,24 @@
-# n3xn Eruda vendor integration
+# N3XN VFS — Local Eruda
 
-All n3xn surfaces use the same Eruda 3.4.3 integration:
+This directory contains the vendored Eruda 3.4.3 browser bundle.
 
-- /eruda/eruda.js — committed official Eruda 3.4.3 browser bundle (the bundle banner identifies v3.4.3).
-- /eruda/n3xn-eruda.css — n3xn theme/context-menu styling.
-- /js/penguin-eruda.js — early diagnostic capture, full n3xn tool initialization, Sources/Console Monaco editors, and proxy-safe blob injection.
-- /js/eruda-controls.js — shell toolbar and pointer-based floating-entry drag behavior.
-- /js/eruda.js — shared public open/toggle API and pinned optional Eruda plugins.
+- `eruda.js` — committed Eruda 3.4.3 browser bundle.
+- `n3xn-eruda.css` — local N3XN Eruda styling.
+- `/js/penguin-eruda.js` — integration, diagnostic capture, and proxy-safe Blob script loading.
+- `/js/eruda.js` — shared public open/toggle API and optional Eruda plugins.
 
-The root service worker serves the committed same-origin bundle first, validates and caches it, and falls back to the exact pinned package URL https://cdn.jsdelivr.net/npm/eruda@3.4.3/eruda.js only if the local asset is unavailable. Proxied HTML responses load the same penguin-eruda.js integration as ordinary n3xn HTML previews. That integration fetches the bundle through the trusted shell, creates a persistent blob: URL, and executes it inside the page frame so Scramjet does not rewrite Eruda's bundled modules.
+## Offline operation
 
-For first-use offline readiness, install/update the root service worker while online so it can warm the Eruda bundle and its pinned plugins.
+The Eruda core bundle is served exclusively from the same-origin `/eruda/eruda.js` asset.
 
-Keep the upstream Eruda license and package attribution with the vendored bundle.
+The root service worker validates and caches this local bundle. The integration reads the local vendor cache first and uses the same-origin asset as its fallback.
+
+There is no CDN fallback for the Eruda core bundle. Once deployed and cached, the core bundle can operate without an internet connection.
+
+All nine version-pinned Eruda plugin bundles are committed in `../eruda-plugins/`
+and loaded from same-origin `/eruda-plugins/*.js` paths.
+
+There is no CDN fallback for the Eruda core or plugin bundles. Both are
+served from repository assets and cached by the service worker.
+
+Eruda integration modules have their own loading and caching behavior.

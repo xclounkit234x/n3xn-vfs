@@ -1468,46 +1468,53 @@ async function warmPyodide() {
 
 
 const ERUDA_PLUGIN_PACKAGES = [
-  "eruda-code@2.2.0",
-  "eruda-monitor@1.1.2",
-  "eruda-features@2.1.0",
-  "eruda-timing@2.0.1",
-  "eruda-benchmark@2.0.1",
-  "eruda-geolocation@2.1.0",
-  "eruda-orientation@2.1.1",
-  "eruda-touches@2.1.0",
-  "eruda-vue@1.1.1"
+  "eruda-code@2.2.0.js",
+  "eruda-monitor@1.1.2.js",
+  "eruda-features@2.1.0.js",
+  "eruda-timing@2.0.1.js",
+  "eruda-benchmark@2.0.1.js",
+  "eruda-geolocation@2.1.0.js",
+  "eruda-orientation@2.1.1.js",
+  "eruda-touches@2.1.0.js",
+  "eruda-vue@1.1.1.js"
 ];
 
 async function erudaPluginProxy(req, url) {
   const packagePath = url.pathname.slice(ERUDA_PLUGIN_PREFIX.length);
-  if (!/^eruda-[a-z0-9-]+@\d+\.\d+\.\d+$/.test(packagePath)) {
-    return new Response("Invalid pinned Eruda plugin path", { status: 400 });
+  if (!ERUDA_PLUGIN_PACKAGES.includes(packagePath)) {
+    return new Response("Unknown local Eruda plugin: " + packagePath, { status: 404 });
   }
+
   const cache = await caches.open(LOCAL_VENDOR_CACHE);
   const localUrl = self.location.origin + ERUDA_PLUGIN_PREFIX + packagePath;
-  let hit = await cache.match(localUrl);
+
+  const validPlugin = async response => {
+    if (!response || !response.ok || response.type === "opaque") return false;
+    const type = (response.headers.get("content-type") || "").toLowerCase();
+    if (type.includes("text/html")) return false;
+    return (await response.clone().arrayBuffer()).byteLength > 100;
+  };
+
+  const hit = await cache.match(localUrl);
+  if (await validPlugin(hit)) return hit;
   if (hit) {
-    const type = (hit.headers.get("content-type") || "").toLowerCase();
-    const bytes = await hit.clone().arrayBuffer();
-    if (hit.ok && hit.type !== "opaque" && bytes.byteLength > 100 && !type.includes("text/html")) return hit;
     await cache.delete(localUrl);
     console.warn("[n3xn Eruda] Removed invalid cached plugin:", packagePath);
   }
+
   try {
-    const response = await fetch("https://cdn.jsdelivr.net/npm/" + packagePath, {
-      mode: "cors", credentials: "omit", redirect: "follow"
-    });
-    const type = (response.headers.get("content-type") || "").toLowerCase();
-    if (!response.ok || response.type === "opaque" || type.includes("text/html")) throw new Error("HTTP " + response.status + " / invalid content type " + type);
-    const bytes = await response.clone().arrayBuffer();
-    if (bytes.byteLength <= 100) throw new Error("Plugin bundle is empty or truncated");
+    // Fetch only the committed same-origin repository asset. Never use a CDN.
+    const response = await fetch(localUrl, { cache: "reload" });
+    if (!(await validPlugin(response))) {
+      throw new Error("Local plugin asset missing, invalid, or incomplete");
+    }
     await cache.put(localUrl, response.clone());
     return response;
   } catch (error) {
-    console.warn("[n3xn Eruda] Plugin unavailable:", packagePath, error);
-    return new Response("Eruda plugin unavailable offline: " + packagePath, {
-      status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+    console.warn("[n3xn Eruda] Local plugin unavailable:", packagePath, error);
+    return new Response("Local Eruda plugin unavailable: " + packagePath, {
+      status: 503,
+      headers: { "Content-Type": "text/plain; charset=utf-8" }
     });
   }
 }

@@ -36,15 +36,15 @@ function loadClassicBundle() {
 
 
 const ERUDA_PLUGIN_DEFS = [
-  ["eruda-code@2.2.0", "erudaCode"],
-  ["eruda-monitor@1.1.2", "erudaMonitor"],
-  ["eruda-features@2.1.0", "erudaFeatures"],
-  ["eruda-timing@2.0.1", "erudaTiming"],
-  ["eruda-benchmark@2.0.1", "erudaBenchmark"],
-  ["eruda-geolocation@2.1.0", "erudaGeolocation"],
-  ["eruda-orientation@2.1.1", "erudaOrientation"],
-  ["eruda-touches@2.1.0", "erudaTouches"],
-  ["eruda-vue@1.1.1", "erudaVue"]
+  ["eruda-code@2.2.0.js", "erudaCode"],
+  ["eruda-monitor@1.1.2.js", "erudaMonitor"],
+  ["eruda-features@2.1.0.js", "erudaFeatures"],
+  ["eruda-timing@2.0.1.js", "erudaTiming"],
+  ["eruda-benchmark@2.0.1.js", "erudaBenchmark"],
+  ["eruda-geolocation@2.1.0.js", "erudaGeolocation"],
+  ["eruda-orientation@2.1.1.js", "erudaOrientation"],
+  ["eruda-touches@2.1.0.js", "erudaTouches"],
+  ["eruda-vue@1.1.1.js", "erudaVue"]
 ];
 let erudaPluginsPromise = null;
 
