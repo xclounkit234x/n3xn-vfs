@@ -76,6 +76,7 @@ export async function openEruda() {
     if (window.eruda && window.eruda._isInit === true) {
       window.__n3xnErudaReady = true;
       try { const {installDexXErudaTab}=await import("./dexx-eruda-tab.js"); installDexXErudaTab(window,document); } catch (error) { console.warn("[DexX Eruda] Shared tab failed:",error); }
+      try { const {installN3xnPerformanceTool}=await import("./performance-matrix-eruda.js"); installN3xnPerformanceTool(window,document); } catch (error) { console.warn("[N3XN Performance] Shared tool unavailable:",error); }
       await loadN3xnErudaPlugins(window, document);
       window.eruda.show();
       window.__n3xnErudaVisible = true;
@@ -94,7 +95,7 @@ export async function openEruda() {
               autoScale: true,
               defaults: {
                 theme: "AMOLED",
-                transparency: 0.71,
+                transparency: 0.93,
                 displaySize: 46,
               },
             });

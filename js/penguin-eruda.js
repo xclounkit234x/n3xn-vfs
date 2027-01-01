@@ -268,7 +268,7 @@ const N3XN_VENDOR_BASE = (() => {
 
 /* Exact PenguinProxy Eruda customization port (xk234/PenguinProxy script.js). */
 function getPenguinErudaPrefs(win) {
-  const defaults = { theme: "AMOLED", transparency: 0.71, displaySize: 46 };
+  const defaults = { theme: "AMOLED", transparency: 0.93, displaySize: 46 };
   try {
     const saved = JSON.parse(win.localStorage.getItem("n3xn_eruda_preferences") || "{}");
     return {

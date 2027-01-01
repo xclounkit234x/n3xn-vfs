@@ -41,7 +41,7 @@
           tool: ["console", "elements", "network", "resources", "sources", "info", "snippets"],
           useShadowDom: true,
           autoScale: true,
-          defaults: { theme: "AMOLED", transparency: 0.86, displaySize: 46 }
+          defaults: { theme: "AMOLED", transparency: 0.93, displaySize: 46 }
         });
       }
       if (window.eruda._isInit !== true) throw new Error("Eruda init() did not complete.");
@@ -52,6 +52,12 @@
     } catch (error) {
       console.warn("[XK Paint] Eruda plugins unavailable:", error);
     }
+      try {
+        const { installN3xnPerformanceTool } = await import("../../js/performance-matrix-eruda.js");
+        installN3xnPerformanceTool(window, document);
+      } catch (error) {
+        console.warn("[XK Paint] N3XN Performance unavailable:", error);
+      }
       const consoleTool = window.eruda.get("console");
       if (consoleTool?.config?.set) {
         for (const [key, value] of Object.entries({
