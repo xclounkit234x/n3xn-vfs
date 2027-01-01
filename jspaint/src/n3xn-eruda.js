@@ -30,7 +30,7 @@
     report("warn", "Content Security Policy:", event.violatedDirective, event.blockedURI, event.sourceFile, event.lineNumber);
   });
 
-  function initialize() {
+  async function initialize() {
     if (!window.eruda) {
       console.error("[XK Paint] Eruda bundle did not load from ../eruda/eruda.js");
       return;
@@ -45,6 +45,13 @@
         });
       }
       if (window.eruda._isInit !== true) throw new Error("Eruda init() did not complete.");
+     try {
+      const {loadN3xnErudaPlugins} =
+        await import("../../js/eruda-plugins.js");
+      await loadN3xnErudaPlugins(window, document);
+    } catch (error) {
+      console.warn("[XK Paint] Eruda plugins unavailable:", error);
+    }
       const consoleTool = window.eruda.get("console");
       if (consoleTool?.config?.set) {
         for (const [key, value] of Object.entries({
@@ -72,9 +79,9 @@
       window.__n3xnJSPaintErudaReady = true;
       import("../../js/dexx-eruda-tab.js").then(({installDexXErudaTab})=>installDexXErudaTab(window,document)).catch(error=>console.warn("[DexX Eruda] Shared tab failed:",error));
       import("../../js/f5-bridge.js").then(({installN3xnF5})=>installN3xnF5(window,document)).catch(error=>console.warn("[n3xn F5] Could not initialize:",error));
-      const consoleTool = window.eruda.get?.("console");
+      const consoleToolForPending = window.eruda.get?.("console");
       for (const entry of pending.splice(0)) {
-        try { (consoleTool?.[entry.level] || consoleTool?.log)?.apply(consoleTool, entry.args); } catch (_) {}
+        try { (consoleToolForPending?.[entry.level] || consoleToolForPending?.log)?.apply(consoleToolForPending, entry.args); } catch (_) {}
       }
       report("info", "XK Paint DevTools ready · n3xn CRT theme");
       // Keep the panel closed initially; Eruda's floating entry button opens it.

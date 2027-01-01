@@ -25,6 +25,13 @@
         }).catch(error=>{win.__n3xnErudaInitPromise=null;throw error;});
       }
       await win.__n3xnErudaInitPromise;
+     try {
+       const {loadN3xnErudaPlugins} =
+         await shellModule("/js/eruda-plugins.js");
+       await loadN3xnErudaPlugins(win, doc);
+     } catch(error) {
+       win.console.warn("[n3xn Eruda] Shared plugins unavailable:", error);
+     }
       try{const {installDexXErudaTab}=await shellModule("/js/dexx-eruda-tab.js");installDexXErudaTab(win,doc);}catch(error){win.console.warn("[DexX Eruda] Shared tab failed:",error);}
       shellModule("/js/f5-bridge.js").then(({installN3xnF5})=>installN3xnF5(win,doc)).catch(error=>win.console.warn("[n3xn F5] Could not initialize:",error));
       shellModule("/js/performance-matrix-eruda.js").then(({installN3xnPerformanceTool})=>installN3xnPerformanceTool(win,doc)).catch(error=>win.console.warn("[n3xn Performance] Tool unavailable:",error));

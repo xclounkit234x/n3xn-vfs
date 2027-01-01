@@ -1,3 +1,4 @@
+import { loadN3xnErudaPlugins } from "./eruda-plugins.js";
 /**
  * PenguinProxy-compatible Eruda integration for n3xn VFS.
  * Loads the same pinned Eruda bundle and initializes it hidden, so the
@@ -35,60 +36,6 @@ function loadClassicBundle() {
 }
 
 
-const ERUDA_PLUGIN_DEFS = [
-  ["eruda-code@2.2.0.js", "erudaCode"],
-  ["eruda-monitor@1.1.2.js", "erudaMonitor"],
-  ["eruda-features@2.1.0.js", "erudaFeatures"],
-  ["eruda-timing@2.0.1.js", "erudaTiming"],
-  ["eruda-benchmark@2.0.1.js", "erudaBenchmark"],
-  ["eruda-geolocation@2.1.0.js", "erudaGeolocation"],
-  ["eruda-orientation@2.1.1.js", "erudaOrientation"],
-  ["eruda-touches@2.1.0.js", "erudaTouches"],
-  ["eruda-vue@1.1.1.js", "erudaVue"]
-];
-let erudaPluginsPromise = null;
-
-function loadErudaPlugins() {
-  if (erudaPluginsPromise) return erudaPluginsPromise;
-  erudaPluginsPromise = (async () => {
-    const instance = window.eruda;
-    if (!instance || instance._isInit !== true) return 0;
-    let loaded = 0;
-    for (const [packagePath, globalName] of ERUDA_PLUGIN_DEFS) {
-      if (instance.get && instance.get(globalName.replace(/^eruda/, "").toLowerCase())) {
-        loaded++;
-        continue;
-      }
-      try {
-        if (typeof window[globalName] === "undefined") {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            script.async = true;
-            script.src = "/eruda-plugins/" + packagePath;
-            script.onload = resolve;
-            script.onerror = () => reject(new Error("Could not load " + packagePath));
-            (document.head || document.documentElement).appendChild(script);
-          });
-        }
-        const plugin = window[globalName];
-        if (!plugin) throw new Error("Plugin global " + globalName + " was not exported");
-        instance.add(plugin);
-        loaded++;
-        console.info("[n3xn Eruda] Plugin enabled:", packagePath);
-      } catch (error) {
-        console.warn("[n3xn Eruda] Plugin failed:", packagePath, error);
-      }
-    }
-    window.__n3xnErudaPluginsLoaded = loaded;
-    return loaded;
-  })().catch(error => {
-    erudaPluginsPromise = null;
-    console.warn("[n3xn Eruda] Plugin initialization failed:", error);
-    return 0;
-  });
-  return erudaPluginsPromise;
-}
-
 function applyPenguinDefaults() {
   const eruda = window.eruda;
   if (!eruda || eruda._isInit !== true) return;
@@ -119,7 +66,7 @@ export async function openEruda() {
   if (window.eruda && window.__penguinErudaReady && window.eruda._isInit === true) {
     try { const {installDexXErudaTab}=await import("./dexx-eruda-tab.js"); installDexXErudaTab(window,document); } catch (error) { console.warn("[DexX Eruda] Shared tab failed:",error); }
     try { const {installN3xnPerformanceTool}=await import("./performance-matrix-eruda.js"); installN3xnPerformanceTool(window,document); } catch (error) { console.warn("[N3XN Performance] Tool unavailable:",error); }
-    await loadErudaPlugins();
+    await loadN3xnErudaPlugins(window, document);
     window.eruda.show();
     window.__n3xnErudaVisible = true;
     return window.eruda;
@@ -129,7 +76,7 @@ export async function openEruda() {
     if (window.eruda && window.eruda._isInit === true) {
       window.__n3xnErudaReady = true;
       try { const {installDexXErudaTab}=await import("./dexx-eruda-tab.js"); installDexXErudaTab(window,document); } catch (error) { console.warn("[DexX Eruda] Shared tab failed:",error); }
-      await loadErudaPlugins();
+      await loadN3xnErudaPlugins(window, document);
       window.eruda.show();
       window.__n3xnErudaVisible = true;
       return window.eruda;
@@ -174,7 +121,7 @@ export async function openEruda() {
   }
   const eruda = await initPromise;
   try { const {installDexXErudaTab}=await import("./dexx-eruda-tab.js"); installDexXErudaTab(window,document); } catch (error) { console.warn("[DexX Eruda] Shared tab failed:",error); }
-  await loadErudaPlugins();
+  await loadN3xnErudaPlugins(window, document);
   eruda.show();
   return eruda;
 }

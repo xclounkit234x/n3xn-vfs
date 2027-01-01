@@ -1043,6 +1043,13 @@ function installPenguinEruda(doc, openPanel = false) {
             });
           }
           await win.__n3xnErudaInitPromise;
+         try {
+           const {loadN3xnErudaPlugins} =
+             await importN3xnShellModule(win, "/js/eruda-plugins.js");
+           await loadN3xnErudaPlugins(win, doc);
+         } catch (error) {
+           win.console.warn("[n3xn Eruda] Shared plugins unavailable:", error);
+         }
           // Eruda's public add() API is only active after init(). Register the isolated DexX iframe tool afterward; it no longer moves page-level settings DOM.
           // The settings bootstrap can finish its module setup just after Eruda.
           // Retry briefly instead of permanently losing the DexX tab on a race.

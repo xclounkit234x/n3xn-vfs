@@ -1523,6 +1523,7 @@ const ERUDA_INTEGRATION_ASSETS = [
   "/js/penguin-eruda.js",
   "/js/eruda-controls.js",
   "/js/eruda.js",
+  "/js/eruda-plugins.js",
   "/js/dexx-eruda-tab.js",
   "/js/runtime-devtools.js",
   "/jspaint/src/n3xn-eruda.js",
