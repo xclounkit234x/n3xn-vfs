@@ -997,7 +997,7 @@ async function checkZip(path, bytes) {
     if (!window.JSZip) {
       await new Promise((resolve, reject) => {
         const s = document.createElement("script");
-        s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+        s.src = new URL("/jszip/jszip.min.js", location.origin).href;
         s.onload = resolve;
         s.onerror = reject;
         document.head.appendChild(s);

@@ -1,6 +1,6 @@
 
-/* n3xn VFS SW v4.0.194-beta — isolated shared runtime, VFS mapping, offline Intelligence and CRT byte-rain */
-const SHELL = "n3xn-shell-v4-0-194";
+/* n3xn VFS SW v4.0.195-beta — isolated shared runtime, VFS mapping, offline Intelligence and CRT byte-rain */
+const SHELL = "n3xn-shell-v4-0-195";
 let workspaceAuthToken = null;
 let workspaceAuthClientId = null;
 const PYODIDE_CACHE = "n3xn-pyodide-v1";
@@ -616,7 +616,7 @@ const PREFIX = "/__monaco__/";
 const PY_PREFIX = "/__pyodide__/";
 const CDN_PREFIX = "/__cdn__/";
 const CDN = "https://cdn.jsdelivr.net/";
-const JSZIP_BUNDLE_URL = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+const JSZIP_LOCAL_URL = new URL("./jszip/jszip.min.js", self.location.href).href;
 const JQUERY_BUNDLE_URLS = [
   "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
@@ -679,6 +679,7 @@ const SHELL_URLS = [
   "./mc/launch.css",
   "./",
   "./index.html",
+  "./jszip/jszip.min.js",
   "./preinstalled.json",
   "./theme/",
   "./theme/index.html",
@@ -878,7 +879,6 @@ const PYODIDE_CORE = [
 
 /** Absolute URLs warmed into CDN_CACHE */
 const EXTERNAL_CORE = [
-  "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",
   "https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.5/babel.min.js",
   "https://cdn.jsdelivr.net/npm/wasmoon@1.16.0/dist/index.js",
   "https://cdn.jsdelivr.net/npm/wasmoon@1.16.0/+esm",
@@ -1669,20 +1669,28 @@ async function warmJQuery() {
 }
 
 async function warmJsZip() {
-  const cache = await caches.open(CDN_CACHE);
-  if (await cache.match(JSZIP_BUNDLE_URL)) return true;
+  const cache = await caches.open(SHELL);
   try {
-    const response = await fetch(JSZIP_BUNDLE_URL, { mode: "cors", credentials: "omit", cache: "reload" });
-    if (!response.ok) throw new Error("JSZip bundle HTTP " + response.status);
+    let response = await cache.match(JSZIP_LOCAL_URL);
+    if (!response) {
+      response = await fetch(JSZIP_LOCAL_URL, {
+        credentials: "same-origin",
+        cache: "reload"
+      });
+    }
+    if (!response.ok) throw new Error("Local JSZip HTTP " + response.status);
     const source = await response.arrayBuffer();
-    if (source.byteLength < 10000) throw new Error("JSZip bundle was incomplete");
-    await cache.put(JSZIP_BUNDLE_URL, new Response(source, {
+    if (source.byteLength < 10000) throw new Error("Local JSZip bundle was incomplete");
+    await cache.put(JSZIP_LOCAL_URL, new Response(source, {
       status: 200,
-      headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=31536000, immutable" }
+      headers: {
+        "Content-Type": "application/javascript; charset=utf-8",
+        "Cache-Control": "public, max-age=31536000, immutable"
+      }
     }));
     return true;
   } catch (error) {
-    console.warn("[n3xn sw] JSZip offline warm failed:", error);
+    console.warn("[n3xn sw] Local JSZip offline warm failed:", error);
     return false;
   }
 }
@@ -2729,13 +2737,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // JSZip remains separately managed; Eruda is served only from /eruda/.
+  // Eruda is served only from /eruda/.
   if (JQUERY_BUNDLE_URLS.includes(url.href)) {
-    event.respondWith(cacheThenNetwork(CDN_CACHE, req, url, true));
-    return;
-  }
-
-  if (url.href === JSZIP_BUNDLE_URL) {
     event.respondWith(cacheThenNetwork(CDN_CACHE, req, url, true));
     return;
   }
