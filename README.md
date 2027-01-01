@@ -1,1207 +1,1003 @@
 # n3xn VFS
 
-<div align="center">
-
-# **n3xn VFS**
 ### Your browser. Your files. Your development environment.
 
-**An encrypted, local-first virtual filesystem and browser-based developer workspace — with a terminal, code editor, multi-language runners, GitHub tools, offline-oriented caching, and optional real-time collaboration.**
+**A local-first, encrypted virtual filesystem and browser-based
+development workspace.**
 
-[![Version](https://img.shields.io/badge/version-4.0.0--beta-7c3aed?style=for-the-badge)](https://github.com/xk234/n3xn-vfs)
-[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-browser-0ea5e9?style=for-the-badge)](https://github.com/xk234/n3xn-vfs)
-[![Deploy](https://img.shields.io/badge/deploy-static%20hosting-f59e0b?style=for-the-badge)](#-deployment)
+[![License:
+MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-browser-0ea5e9?style=flat-square)](https://github.com/xclounkit234x/n3xn-vfs)
+[![Hosting](https://img.shields.io/badge/hosting-static%20web-f59e0b?style=flat-square)](#deployment)
 
-[**Repository**](https://github.com/xk234/n3xn-vfs) · [**Python Studio**](python/) · [**Dreamland Studio**](dreamland/) · [**Report a bug**](https://github.com/xk234/n3xn-vfs/issues) · [**Browse source**](https://github.com/xk234/n3xn-vfs/tree/beta)
+[**Open n3xn VFS**](https://xvfs.pages.dev) · [**Source
+repository**](https://github.com/xclounkit234x/n3xn-vfs) ·
+[**Issues**](https://github.com/xclounkit234x/n3xn-vfs/issues) ·
+[**Python Studio**](python/) · [**Dreamland Studio**](dreamland/) ·
+[**DexX Browser**](dexx/)
 
-</div>
+------------------------------------------------------------------------
 
----
+## What is n3xn VFS?
 
-## ✨ What is n3xn VFS?
+**n3xn VFS** is a browser application built around a persistent virtual
+filesystem. It combines local file management, encrypted storage, a code
+editor, a terminal, project runners, browser-based development tools,
+and several standalone creative workspaces.
 
-**n3xn VFS** is a browser-based virtual filesystem wrapped in a full development workspace. It gives you a persistent, account-based place to manage files, edit code, run projects, inspect errors, work with GitHub, and optionally collaborate with other people — without requiring a conventional application server for its core filesystem.
+It is designed to run as static web content. The core filesystem does
+not require a conventional application server, Node.js backend, or
+remote database. Your account and project data live in browser-managed
+storage on the origin where you use the app.
 
-The project brings together tools that are usually separate:
+The project includes more than the VFS shell:
 
-- A virtual filesystem with encrypted file storage.
-- Multiple local accounts.
-- A Monaco-powered code editor and browser terminal.
-- File previews and execution runners.
-- Python, React/JSX, Lua, and additional language tooling.
-- A custom multi-file web format: **.n3-site**.
-- A permission-aware command package format: **.nexc**.
-- GitHub repository and Git workflows.
-- Optional WSS collaboration, messaging, file transfers, and voice/video features.
-- A service worker that can cache the application shell and selected runtime dependencies.
-- Visual HTML editing, media tools, game runners, settings, and diagnostics.
+- An account-based virtual filesystem with encrypted file payloads.
+- An OPFS-first storage path, with IndexedDB metadata and compatibility
+  support.
+- Monaco Editor, language tooling, local Monaco plugins, and optional
+  Biome analysis.
+- A browser terminal with filesystem commands, project tools, and
+  runners.
+- HTML, JavaScript, React/JSX, Python, Lua, SQL, Scheme, and
+  WebAssembly-oriented workflows.
+- HTML+ Studio for multi-file website editing and preview.
+- N3XN WorkSpaces for VFS-backed application projects.
+- DexX Browser, using the Scramjet proxy engine and a YukiOS-derived
+  browser interface.
+- Eruda diagnostics with locally vendored core and nine locally vendored
+  plugins.
+- Python Studio, Dreamland, JS Paint integration, Minecraft clients,
+  media tools, and other workspaces.
+- Optional GitHub, connector, collaboration, chat, and voice features.
+- A service-worker-based cache and local asset delivery system.
 
-It is designed to be **local-first, extensible, and deployable as static web content**. Network-dependent tools are optional; they are not the same thing as the core local filesystem.
+**Local-first does not mean every feature is offline.** The core VFS is
+local, while some runtimes, remote services, relays, APIs, and
+first-time installers require network access. This README distinguishes
+those cases instead of describing the entire application as universally
+offline.
 
-> **Project status:** The version module currently identifies this update as **v4.0.102-beta**. This is beta software. Interfaces, commands, and features can change; check the current source and in-app help output when something differs from this guide.
+## Current project status
+
+The active development branch documented here is **`beta`**.
+
+The shared version source is [`js/version.js`](js/version.js). At the
+time this README was refreshed, it reports **`4.0.193-beta`**. Some
+standalone pages contain fallback version strings that can lag behind
+the shared version module; use `js/version.js` as the source of truth
+for the main VFS shell.
+
+This is beta software. Interfaces, storage behavior, commands, and
+integrations can change. For terminal commands, the running
+application’s `help` output is more authoritative than a copied command
+list in documentation.
 
 ### Implementation snapshot
 
-This README follows the **`beta` branch**. The branch is actively changing; the source tree and current service-worker cache manifest are the implementation authority. Features described as planned or in progress are not presented as shipped.
+| Area             | Current implementation                                                                            | Important boundary                                                                           |
+|------------------|---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| Main application | Static HTML/CSS/JavaScript application                                                            | No build step or conventional application server is required for the core shell              |
+| VFS storage      | Encrypted file payloads, OPFS-first storage, IndexedDB metadata/account support                   | Browser storage can be cleared, evicted, or unavailable                                      |
+| Encryption       | Web Crypto AES-GCM-256; PBKDF2-SHA-256 key derivation                                             | Encryption at rest does not protect a compromised browser session or device                  |
+| Editor           | Locally served Monaco 0.52.0 integration and custom language definitions                          | Monaco does not provide a full language server for every language                            |
+| Intelligence     | Monaco model integration, tool registry, offline storage helpers, Biome WASM installer and worker | Biome must be explicitly installed; ESLint and Tree-sitter are not shipped as active engines |
+| Diagnostics      | Static `debug`, legacy `xdebug`, and Eruda browser diagnostics                                    | These tools have different purposes and are not interchangeable                              |
+| Offline delivery | Root service worker, local vendor assets, runtime caches and same-origin tool assets              | A feature is offline only after its required assets are installed and verified               |
+| DexX Browser     | YukiOS-derived UI, Scramjet, local Bare-Mux/libcurl assets, WISP selection/failover               | Actual proxy browsing still requires a reachable relay and destination network               |
+| Workspaces       | VFS-backed app folders, manifests, scoped APIs and sandboxed runtime documents                    | The host shell/account session must remain available for the VFS bridge                      |
+| Other apps       | Python Studio, Dreamland, HTML+ Studio, JS Paint, Minecraft and other tools                       | Each app/runtime has its own compatibility and connectivity requirements                     |
 
-| Area | Current implementation | Status / boundary |
-|---|---|---|
-| Core application | Static browser application with modular JavaScript, CSS, HTML pages and one origin-wide service worker | No conventional application server is required for the local VFS shell |
-| Encrypted filesystem | Account-aware VFS, Web Crypto encryption, IndexedDB metadata and OPFS-backed large file payloads | Browser quota, OPFS support and backup discipline still matter |
-| Editor | Monaco Editor 0.52.2, custom language definitions, per-file models and existing native JS/TS language services | Monaco's built-in services remain active; additional Intelligence providers are being integrated alongside them |
-| Intelligence foundation | `intelligence/`: language detection, tool registry, model lifecycle, normalized diagnostics, IndexedDB/OPFS helpers and same-origin worker loader | Foundation is connected to Monaco; no external linter/parser engine is marked ready yet |
-| Diagnostics | Existing `debug` and legacy `xdebug` paths | XDebug is still present during migration; it has not been silently replaced by the new system |
-| Offline runtime | Root `sw.js`, version-pinned Monaco package cache, local DexX assets, runtime cache helpers and the Intelligence foundation asset list | A tool is offline only after its exact assets are installed and verified in local caches |
-| DexX Browser | YukiOS-derived browser UI integrated with the newer standalone DexX/Scramjet engine, persistent per-tab frames, Cloaked pop-outs and local Bare-Mux/transport assets | The VFS root service worker remains the sole worker owner; WISP relays and destination websites remain network services |
-| Other workspaces | Python, Dreamland, HTML+ Studio, JSPaint, WorkSpaces, GitHub, collaboration, media and game tools | Individual runtimes have their own asset and connectivity requirements |
+------------------------------------------------------------------------
 
-**Version note:** The VFS shell and service-worker cache namespace are being coordinated at **4.0.102-beta** on this branch. Individual pages may still contain older static version text while their shared version module loads.
+## Quick start
 
-**Offline policy:** The application is being moved toward a strict local-runtime model: runtime execution must use same-origin, pinned assets; the network may be used for an explicit installation/update step, never as a silent runtime fallback. This is an implementation target, not a claim that every optional runtime is already fully offline.
+1.  Open [n3xn VFS](https://xvfs.pages.dev) over HTTPS.
+2.  Create a local account or sign in to an account already stored in
+    that browser profile and origin.
+3.  Open the file explorer and create a project folder.
+4.  Create or import files, then edit them in Monaco or use the
+    terminal.
+5.  Preview a supported file from the editor or terminal.
 
-## 🧭 Contents
+A quick first project:
 
-- [Highlights](#-highlights)
-- [Implementation snapshot](#-implementation-snapshot)
-- [Quick start](#-quick-start)
-- [Accounts and encrypted storage](#-accounts-and-encrypted-storage)
-- [Filesystem](#-filesystem)
-- [Editor and terminal](#-editor-and-terminal)
-- [n3xn Intelligence and offline tooling](#-n3xn-intelligence-and-offline-tooling)
-- [DexX Browser and proxy engine](#-dexx-browser-and-proxy-engine)
-- [Running files and projects](#-running-files-and-projects)
-- [Python and other languages](#-python-and-other-languages)
-- [The .n3-site format](#-the-n3-site-format)
-- [The .nexc package format](#-the-nexc-package-format)
-- [GitHub integration](#-github-integration)
-- [Collaboration and chat](#-collaboration-and-chat)
-- [Storage backends](#-storage-backends)
-- [Offline support and PWA](#-offline-support-and-pwa)
-- [Settings and customization](#-settings-and-customization)
-- [Connectors and credential safety](#-connectors-and-credential-safety)
-- [Installed-app behavior and anti-Blocksi](#-installed-app-behavior-and-anti-blocksi)
-- [Minecraft client](#-minecraft-client)
-- [Debugging and diagnostics](#-debugging-and-diagnostics)
-- [Project layout](#-project-layout)
-- [Deployment](#-deployment)
-- [Privacy and security](#-privacy-and-security)
-- [Browser compatibility](#-browser-compatibility)
-- [Troubleshooting](#-troubleshooting)
-- [Contributing](#-contributing)
-- [License](#-license)
+``` text
+help
+pwd
+ls
+mkdir -p /projects/hello
+touch /projects/hello/index.html
+```
 
----
+Put HTML in `/projects/hello/index.html`, then run:
 
-## 🚀 Highlights
+``` text
+run /projects/hello/index.html
+```
 
-| Area | What it brings |
-|---|---|
-| 🔐 Accounts | Multiple local accounts, password verification, encrypted file data |
-| 📁 Virtual filesystem | Nested directories, file operations, import/export, ZIP support |
-| 📝 Editor | Monaco integration, syntax highlighting, themes, configurable preferences |
-| 💻 Terminal | Bash-like commands, history, aliases, custom commands, file editing |
-| ▶️ Runners | HTML, JavaScript, CSS, Markdown, JSON, images, React, Python, and more |
-| 🐍 Python | Browser-hosted Python through Pyodide |
-| ⚛️ React | React 18 / JSX projects with VFS-relative imports and CSS |
-| 🧩 Project formats | Multi-file .n3-site websites and modular .nexc packages |
-| 🐙 GitHub | Browse repositories, branches, files, commits, pull requests, issues, and gists |
-| 🤝 Collaboration | Optional WSS rooms, encrypted application messages, file transfer, live text collaboration |
-| 🗄️ Storage | IndexedDB, OPFS, Cache API, and session-memory backends |
-| 🌐 Offline-oriented | Service-worker shell caching and optional runtime/CDN cache warming |
-| 🛠️ Developer tools | Static checks, runtime probing, visual HTML editing, performance diagnostics |
+The terminal is a browser-side command environment, **not a full Linux
+shell**. It implements n3xn commands and browser workflows; it does not
+provide arbitrary system processes or a Node.js runtime.
 
----
+------------------------------------------------------------------------
 
-## ⚡ Quick start
+## Accounts, filesystem, and storage
 
-### 1. Open n3xn VFS
+### Local accounts
 
-Visit your deployed n3xn VFS URL. To host your own copy, see [Deployment](#-deployment).
+- Accounts are associated with the browser origin and browser profile.
+- Signing in on another browser, device, or deployment does not
+  automatically transfer an account.
+- There is no remote account service or server-side password reset.
+- Use the application’s export/import tools to move or back up your
+  data.
 
-### 2. Create an account
+If you lose the password needed to unlock encrypted data, there may be
+no way to recover that data. Keep backups and verify that you can
+restore them.
 
-1. Choose **Create New Account**.
-2. Enter a username.
-3. Choose a strong password and confirm it.
-4. Create the account and sign in.
+### Encryption
 
-Accounts are local to the browser origin. Creating an account in one browser profile or deployment does not automatically create it in another.
+The Web Crypto implementation in `js/crypto.js` uses:
 
-### 3. Start building
+| Item                    | Implementation      |
+|-------------------------|---------------------|
+| File encryption         | AES-GCM             |
+| AES key size            | 256 bits            |
+| Password key derivation | PBKDF2 with SHA-256 |
+| PBKDF2 iterations       | 310,000             |
+| Salt                    | 16 bytes            |
+| AES-GCM IV              | 12 bytes            |
 
-Open the file explorer, create a project, and use the editor or terminal. Try:
+File payloads are encrypted before being persisted through the VFS
+storage path. The current storage design uses OPFS for file payloads and
+IndexedDB for account/index/metadata responsibilities, with
+compatibility paths for browsers or records that need them.
 
-    help
-    pwd
-    ls
-    mkdir -p /projects/hello
-    touch /projects/hello/index.html
+Encryption at rest is not a substitute for device security. Files must
+be decrypted while an authorized session uses them. A malicious
+same-origin script, browser extension, compromised browser profile, or
+compromised operating system may be able to access data available to the
+active session.
 
-Create or edit an HTML file, then preview it:
+### Storage backends
 
-    run /projects/hello/index.html
+The storage abstraction includes:
 
-For the authoritative command list in your running build, enter **help**.
+| Backend   | Purpose                                      | Notes                                                     |
+|-----------|----------------------------------------------|-----------------------------------------------------------|
+| OPFS      | Origin Private File System                   | Primary large-file storage path where supported           |
+| IndexedDB | Account, metadata, and compatibility storage | Persistent browser-managed database                       |
+| Cache API | Runtime and application assets               | Cache storage is not a general-purpose encrypted database |
+| Memory    | Temporary session storage                    | Data is lost when the session ends                        |
 
----
-
-## 🔐 Accounts and encrypted storage
-
-n3xn VFS supports multiple accounts in the same browser installation.
-
-### Account behavior
-
-- Create separate local accounts.
-- Sign in and out without a remote account service.
-- Keep each account's filesystem in its own IndexedDB database.
-- Export and import account/filesystem data.
-- Import a full encrypted export, including into an already signed-in account where supported by the import flow.
-
-### Encryption design
-
-The current crypto module uses the browser Web Crypto API:
-
-| Component | Implementation |
-|---|---|
-| File encryption | AES-GCM |
-| Encryption key size | 256 bits |
-| Password key derivation | PBKDF2-SHA-256 |
-| PBKDF2 iterations | 310,000 |
-| Salt | 16 bytes |
-| AES-GCM IV | 12 bytes |
-
-File contents are encrypted before being written through the normal IndexedDB storage path. Account verification uses password-derived data.
-
-### Full export and import
-
-Use **Import Accounts / Full Export** on the authentication screen to import a supported full export. The application asks for the export password.
-
-Keep encrypted exports somewhere safe. An encrypted backup is useful only if you retain the password needed to decrypt it.
-
-**Important:** n3xn does not provide a remote password-reset or account-recovery service. Losing the password can mean losing access to encrypted data. Export backups regularly and test that you can restore them.
-
----
-
-## 📁 Filesystem
-
-The virtual filesystem presents a hierarchical directory tree, with file contents stored separately.
-
-### Core filesystem commands
-
-    pwd
-    cd <path>
-    ls [-l]
-    dir
-    cat [-n] <file>
-    type <file>
-    mkdir [-p] <directory>
-    touch <file>
-    rm [-r] <path>
-    mv <src> <dest>
-    rename <src> <dest>
-    cp <src> <dest>
-    find <pattern>
-    tree [path]
-    stat <path>
-
-### Search and file information
-
-    grep [-ri] <pattern> [path]
-    head [-n N] <file>
-    tail [-n N] <file>
-    wc <file>
-    du
-    file <path>
-    basename <path>
-    dirname <path>
-    which <command>
-    sort
-    uniq
-
-The terminal's grep implementation supports options such as recursive search, case-insensitive matching, inverted matches, filename-only output, line numbers, and context.
-
-### Editing files from the terminal
-
-    append <file> <text>
-    prepend <file> <text>
-    replace <file> <search> <replacement>
-    insert <file> <line> <text>
-    delete <file> <line>
-    delline <file> <line>
-    undo [file]
-    redo [file]
-    diff <fileA> <fileB>
-    patch <pattern> <search> <replace> [--dry]
-
-Supported terminal editing operations maintain per-file undo/redo history.
+Storage support and fallback behavior vary by browser. OPFS is not
+available everywhere, and browser quota or storage eviction can affect
+any local-first application.
 
 ### Import and export
 
-The VFS supports:
+The VFS supports file and project workflows such as:
 
-- Importing individual files.
-- Importing directories where the browser supports directory selection.
+- Importing individual files and supported directory selections.
 - Importing ZIP archives.
-- Exporting files and directories as ZIP archives.
-- Exporting the complete encrypted filesystem.
-- Browser file pickers and supported File System Access API workflows.
+- Exporting files or directories as ZIP archives.
+- Exporting and importing supported account/filesystem backups.
+- Using browser file pickers and supported File System Access API
+  features.
 
-On Chromium-based browsers, directory access and Downloads integration are generally the most complete.
+For important projects, keep independent backups outside the browser
+profile.
 
----
+------------------------------------------------------------------------
 
-## 📝 Editor and terminal
+## Editor and n3xn Intelligence
 
-### Code editor
+### Monaco Editor
 
-n3xn integrates **Monaco Editor**, the editor engine behind Visual Studio Code.
+The main editor uses **Monaco Editor 0.52.0** with same-origin asset
+delivery. It includes syntax highlighting, custom language definitions,
+editor themes, file models, and configurable editor preferences.
 
-Editor capabilities include:
+Monaco's built-in JavaScript/TypeScript services remain in place. Basic
+syntax highlighting for a language should not be confused with a
+compiler, debugger, formatter, or complete semantic language server.
 
-- Monaco 0.52.2 with its existing JavaScript/TypeScript language services.
-- Syntax highlighting and custom language definitions through the language-highlights integration.
-- Multiple editor themes and configurable font, cursor, indentation, line numbers, minimap, wrapping, and other preferences.
-- Active-file integration with terminal and runner workflows.
-- A new `intelligence/` layer attached to Monaco models for language detection, tool registration and normalized diagnostics.
+### Monaco plugin host
 
-The new Intelligence layer is being built to provide richer diagnostics, project-aware completion, imports, symbols and code actions without duplicating Monaco's native JS/TS providers. Its foundation is present; the actual lint/parser engines are still being installed and integrated in separate stages.
+The repository includes a local Monaco plugin host. Its manifest is at
+[`plugins/monaco/manifest.json`](plugins/monaco/manifest.json).
+
+Plugins are same-origin JavaScript modules. The host exposes selected
+Monaco/editor APIs and tracks plugin activation/disposal. This is
+**not** a full Visual Studio Code extension host: VS Code extensions
+that require the VS Code extension API, Node.js, remote extension hosts,
+or unsupported services cannot be loaded unchanged.
+
+Only install plugins whose code you trust. A browser plugin executes
+with the privileges available to code on the n3xn origin.
+
+### n3xn Intelligence
+
+The `intelligence/` directory contains the shared language-tooling
+foundation:
+
+- `core/detect.js` — language detection from file names, extensions,
+  shebangs, and content.
+- `core/registry.js` — tool and language capability registry.
+- `core/editor-manager.js` — Monaco model lifecycle and normalized
+  diagnostics.
+- `offline/database.js` — IndexedDB metadata and OPFS helpers.
+- `offline/worker-loader.js` — same-origin worker loading and cache
+  checks.
+- `offline/biome-installer.js` — explicit package installation and
+  integrity verification.
+- `workers/analysis.worker.js` — analysis worker protocol and Biome
+  integration.
+- `manifest.json` — declared tool versions, runtime types, and
+  requirements.
+
+#### Biome WASM
+
+Biome **2.6.11** is the first integrated analysis engine.
+
+Use the editor toolbar:
+
+- **Install tools** downloads the pinned package while online, verifies
+  its SHA-512 integrity, and stores the required JavaScript/WASM assets
+  in the local same-origin cache.
+- **Check** runs diagnostics for supported file types.
+- **Format** formats the active supported file.
+- **Safe fix** applies Biome safe fixes.
+
+The installer is explicit; Biome is not assumed to be preinstalled.
+After successful installation, its worker uses the locally stored
+assets. The intended runtime path has no silent CDN fallback.
+
+Initial supported file families include JavaScript, TypeScript, JSX/TSX,
+JSON/JSONC, CSS, HTML, GraphQL, YAML, Markdown, and MDX.
+
+#### Planned tooling
+
+ESLint compatibility, Tree-sitter parsing, richer project indexing, and
+expanded language services are future integration targets. They should
+not be treated as active capabilities until their pinned assets,
+workers, and editor integrations are present and verified.
+
+XDebug remains available as a legacy heuristic debugger during the
+migration. It is not a replacement for a parser-backed language server.
+
+------------------------------------------------------------------------
+
+## Terminal, runners, and project execution
 
 ### Terminal
 
-The terminal is a browser-side, bash-like command interface — not a full Linux shell.
+The terminal provides a browser-native command interface for VFS
+navigation, file operations, editing, search, previews, project
+inspection, and integrations.
+
+Examples of command families include:
+
+``` text
+pwd
+ls
+cd <path>
+cat <file>
+mkdir -p <directory>
+touch <file>
+cp <source> <destination>
+mv <source> <destination>
+rm <path>
+find <pattern>
+grep <pattern> [path]
+tree [path]
+stat <path>
+```
+
+It also includes file-editing helpers, aliases, custom JavaScript
+commands, project inspection, and runtime commands. Exact syntax and
+available commands can change; run `help` in the current build.
+
+Custom JavaScript terminal commands are executable code. Review them and
+only use code from sources you trust.
 
-It includes filesystem commands, file editing and inspection, aliases, persistent custom commands, project inspection, runners, previews, and optional Python, GitHub, storage, and collaboration tools.
+### File preview and web projects
+
+The runner supports browser previews and execution modes for common web
+and data formats, including HTML, JavaScript, CSS, Markdown, JSON,
+images, and related content.
+
+Typical commands:
+
+``` text
+run <file>
+run <mode> <file>
+open <file>
+preview <file>
+web run [path]
+web preview [path]
+web open [path]
+web stop
+```
+
+The runner can resolve common project entry files such as `index.html`,
+`index.n3-site`, `main.jsx`, `App.jsx`, and `src/main.jsx`.
+
+A browser preview is not a general-purpose server. Server-side routes,
+backend code, build systems, and complex development-server behavior
+require an appropriate external or workspace runtime.
+
+### React / JSX
 
-Useful keyboard shortcuts:
-
-| Shortcut | Action |
-|---|---|
-| ↑ / ↓ | Navigate command history |
-| Ctrl+R | Reverse-search command history |
-| Ctrl+Shift+F | Toggle terminal fullscreen |
-
-### Aliases and custom commands
-
-Manage aliases:
-
-    alias
-    unalias <name>
-
-Manage custom JavaScript terminal commands:
-
-    cmd list
-    cmd add <name> [description]
-    cmd rm <name>
-
-Custom commands are stored in the current account's metadata. Their execution is powerful: only install or run command code you trust.
-
----
-
-## 🧠 n3xn Intelligence and offline tooling
-
-The `intelligence/` directory is the shared home for language tooling. It is designed to become an always-available editor intelligence layer rather than another monolithic debugger.
-
-### Current foundation
-
-- `core/detect.js`: filename, extension, shebang and content-based language detection.
-- `core/registry.js`: language and tool capability registry.
-- `core/editor-manager.js`: attaches to Monaco models, tracks model changes and publishes normalized diagnostics.
-- `offline/database.js`: IndexedDB metadata plus OPFS file/index helpers.
-- `offline/worker-loader.js`: same-origin dedicated worker loader with service-worker/cache checks.
-- `workers/analysis.worker.js`: versioned message protocol shell for future analysis engines.
-- `manifest.json`: declared engine targets, runtime types and offline requirements.
-
-The editor now loads the Intelligence manifest and registers opened Monaco models with the model manager. Biome 2.6.11 has an explicit installer and dedicated WASM worker adapter; use **⚡ Install tools** in the editor toolbar once while online. The installer verifies the npm tarball SHA-512 integrity and caches the WASM and JS glue under same-origin virtual URLs. Once installed, the worker loads those local assets only.
-
-### Tooling direction
-
-| Engine | Planned role | Execution |
-|---|---|---|
-| Biome WASM | First real lint/format engine for JavaScript, TypeScript, JSX/TSX, JSON, CSS, HTML, GraphQL, YAML and Markdown | Dedicated worker + local WASM |
-| ESLint | Compatibility for ESLint rules and plugins that Biome does not cover | Isolated dedicated worker; documented JavaScript exception |
-| Tree-sitter | Incremental syntax trees, structural parsing, symbol queries and recovery on incomplete code | Dedicated worker + pinned WASM runtime and grammar files |
-| Monaco native services | Existing JS/TS completion, diagnostics and type services | Retained and extended, not duplicated |
-
-The first engine target is `@biomejs/wasm-web` **2.6.11**. It is a WASM package intended for browser use and has no runtime dependency on Node.js. The package version is pinned in the manifest. Biome becomes ready only after the explicit install succeeds and its local Cache API assets and IndexedDB record are verified. See the [Biome WASM package](https://www.npmjs.com/package/@biomejs/wasm-web) and [Biome project](https://biomejs.dev/).
-
-### Offline contract
-
-- No WebGPU.
-- No runtime CDN fallback.
-- Workers, WASM, grammar files, configuration and plugin assets must be same-origin and version-pinned.
-- Internet access is reserved for an explicit install/update flow.
-- IndexedDB stores manifests, settings and compact analysis results; OPFS stores larger indexes and tool data; Cache API/service worker owns executable assets.
-- If an engine is absent or corrupt, the editor reports it as unavailable rather than silently switching to a heuristic checker.
-- Offline acceptance requires installing assets, reloading with network disabled, reopening files and verifying that worker startup and diagnostics still work.
-
-### Migration status
-
-XDebug is still present as a legacy debugger while this system is built. It will be removed only after real diagnostics, quick fixes and its existing UI/callers have been migrated. Biome has an explicit install flow and worker adapter; it becomes active after the user installs and verifies its local WASM package. ESLint and Tree-sitter remain planned and are not represented as active.
-
-## ▶️ Running files and projects
-
-The runner can preview or execute supported VFS files.
-
-### Basic commands
-
-    run <file>
-    run <mode> <file>
-    open <file>
-    preview <file>
-
-If no path is supplied, the active editor file can be used.
-
-### Runner modes
-
-    auto
-    html
-    html-window
-    js
-    image
-    markdown
-    md
-    json
-    css
-    text
-    dataurl
-    blob-open
-
-The exact behavior depends on file type and the selected mode.
-
-### Blob tools
-
-    blob list
-    blob make <file>
-    blob create <file>
-    blob gen <file>
-    blob open <index>
-    blob watch <file>
-    blob clear
-
-**blobs** is an alias for **blob**. Blob URLs are used for browser previews and related workflows.
-
-### Web-file transfer
-
-The webfile command provides URL-based fetching and upload requests:
-
-    webfile get <url> [vfs-path]
-    webfile sync <vfs-path> <url>
-    webfile headers <url>
-    webfile put <vfs-path> <url>
-
-Aliases: **wf**, **curl**, and **fetch**.
-
-Examples:
-
-    webfile get https://example.com/file.txt
-    webfile sync /data/file.txt https://example.com/file.txt
-    webfile headers https://example.com
-
-These are browser network requests. They are subject to CORS, mixed-content rules, browser permissions, and destination-server behavior. A browser cannot bypass a server's CORS policy simply because a request originates in n3xn.
-
-### Web project preview
-
-    web run [path]
-    web preview [path]
-    web open [path]
-    web stop
-
-When no path is supplied, n3xn attempts to find common entry files, including:
-
-    index.html
-    index.n3-site
-    main.jsx
-    App.jsx
-    src/main.jsx
-
----
-
-## 🐍 Python and other languages
-
-n3xn includes browser-hosted language tooling. Availability and performance depend on the browser, cached runtime assets, and the project being run.
-
-### Python
-
-Python is provided through **Pyodide**, which runs Python in the browser using WebAssembly.
-
-    python <file.py>
-    python -c <code>
-    python canvas
-    python hide
-
-Alias: **py**.
-
-The Python runtime is not a Python process on a remote server. It runs in the browser. First-time runtime loading may require a network connection unless the required runtime files have already been cached.
-
-### React and JSX
-
-Run a React entry file:
-
-    react run <entry.jsx>
-
-Alias: **jsx**.
-
-The React runner supports JSX/TSX transformation, React 18, VFS-relative imports, VFS CSS imports, multi-file React projects, and browser module resolution for dependencies.
-
-**This is not a full Vite or Node.js environment.** It does not provide a Node-based Vite development server or Vite's HMR system.
-
-### Lua, C/C++, Rust, Go, and additional languages
-
-The language runner includes project discovery and tooling for languages such as:
-
-- Lua, through Wasmoon/WebAssembly.
-- C and C++.
-- Rust.
-- Go.
-- Python.
-- JavaScript and JSX.
-- SQL.
-- Scheme.
-- Brainfuck.
-
-The compiled-language workflow can collect multi-file projects, provide diagnostics, and run a compatible WebAssembly artifact when one is available. This does not mean every compiler or native toolchain is bundled locally.
-
-### In-file project configuration
-
-The language runner supports n3xn configuration directives embedded in source files.
-
-JavaScript example:
-
-    //!n3xn run=main.c display=terminal timeout=8000
-
-Python example:
-
-    # n3xn: run=main.py display=canvas
-
-Common configuration keys:
-
-| Key | Purpose |
-|---|---|
-| run | Entry file or run target |
-| display | terminal, preview, iframe, canvas, or none |
-| title | Display title |
-| args | Arguments |
-| cwd | Working directory |
-| files | Additional project files |
-| lang | Language override |
-| timeout | Execution timeout in milliseconds |
-
-Example:
-
-    //!n3xn run=main.c display=terminal files=main.c,math.c,math.h timeout=8000
-    #include <stdio.h>
-    int main(void) {
-        puts("Hello from n3xn!");
-        return 0;
-    }
-
----
-
-## 🎮 Python game development
-
-The standalone **Python Studio** at `/python/` includes a dedicated **Games** category. Its featured project, **Geometry Dash — Python Studio Edition**, is a modular Geometry Dash-style precision platformer with three original levels, jump physics, spikes, blocks, jump pads, jump orbs, practice checkpoints, particles, synthesized sound effects, an original procedural electronic soundtrack, progress tracking, and a Python Studio-themed HUD.
-
-The game is split into editable Python modules under `python/templates/games/geometry_dash/`: `main.py`, `config.py`, `levels.py`, `effects.py`, and `engine.py`. The shared runtime exposes frame, keyboard, mouse, batched drawing, and local sound callbacks. See [Python Games](python/templates/games/README.md) for controls and development notes.
-
-The current game is single-player. Real multiplayer will require an actual network transport and synchronized simulation; it is not represented as multiplayer until that exists.
-
----
-
-## 🌐 The .n3-site format
-
-**.n3-site** is n3xn's multi-file HTML format. It allows a VFS HTML document to reference other VFS files as scripts, stylesheets, module scripts, and links.
-
-### Directive syntax
-
-    _;:(content-type)[kind]{vfs-path}method
-
-Supported kinds include **script**, **script-module**, **css**, **stylesheet**, **style**, **link**, and **any**.
-
-The method can be **blob** or **data**; blob is the default.
-
-### Example project
-
-    /projects/site/
-    ├── index.n3-site
-    ├── css/
-    │   └── app.css
-    └── js/
-        └── main.js
-
-Example index.n3-site:
-
-    <!doctype html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <title>My n3xn Site</title>
-      _;:(text/css)[stylesheet]{./css/app.css}blob
-      _;:(text/javascript)[script-module]{./js/main.js}blob
-    </head>
-    <body>
-      <h1>Hello from a multi-file n3xn site</h1>
-    </body>
-    </html>
-
-### Commands
-
-    n3site help
-    n3site list [prefix]
-    n3site expand <file.n3-site>
-    n3site run <file.n3-site>
-
-Aliases: **n3-site**, **n3site**, and **n3link**.
-
-Create a link to a VFS file:
-
-    n3link <path> [blob|data] [mime]
-
-The runtime also exposes helper functionality for linking, listing, and reading VFS assets from a generated site context.
-
----
-
-## 📦 The .nexc package format
-
-**NEXC** is a small INI-like format for bundling named command modules with metadata and declared permissions.
-
-### Example
-
-    [nexc]
-    name = demo
-    version = 1.0
-    default = build
-
-    [permissions]
-    terminal
-    vfs.write
-
-    [module build]
-    echo Building project
-    mkdir -p /out
-    parallel
-      echo First task
-      echo Second task
-    wait 200ms
-    echo Done
-
-### Commands
-
-    nexc help
-    nexc list <file.nexc>
-    nexc modules <file.nexc>
-    nexc run <file.nexc> [module]
-    nexc remote <url> [module]
-
-Shorthand:
-
-    nexc --r <file.nexc> [module]
-
-Packages can declare permissions such as terminal access, VFS read/write, and network access. The application presents requested permissions for confirmation before execution.
-
-**Permission prompts are not a security sandbox.** Only run packages from sources you trust, and inspect their contents before granting access.
-
----
-
-## 🐙 GitHub integration
-
-n3xn includes an optional GitHub integration using a user-supplied **classic personal access token (PAT)**.
-
-It provides a separate GitHub VFS namespace, allowing remote repository files to be browsed and cached locally.
-
-### Capabilities
-
-- Authenticate and inspect the connected GitHub user.
-- List repositories and branches.
-- Create repositories and branches.
-- Select a repository and branch.
-- Pull individual files or repository trees.
-- Cache remote content in the local VFS.
-- Commit one file or multiple local files.
-- Push local changes.
-- Create and list pull requests.
-- List and create issues.
-- Create gists.
-- Search repositories and code.
-- Star repositories.
-- Delete remote files.
-- Inspect API rate limits.
-
-### Command reference
-
-    gh help
-    gh auth <token>
-    gh whoami
-    gh logout
-    gh rate
-    gh repos
-    gh create-repo <name> [--private]
-    gh use <owner/repo> [branch]
-    gh branches
-    gh pull [path]
-    gh pull-tree
-    gh clone
-    gh commit <path> [message]
-    gh push-paths <file1> <file2> -m <message>
-    gh branch <name>
-    gh prs
-    gh pr <title> <head-branch> [base]
-    gh issues
-    gh issue <title>
-    gh gist <local-path>
-    gh search <query>
-    gh star <owner/repo>
-    gh rm <path>
-
-Alias: **github**.
-
-GitHub files cached in the VFS use paths such as:
-
-    gh:/owner/repo/path/to/file
-
-### Authentication safety
-
-- A GitHub token is a sensitive credential.
-- Use the minimum permissions required for your work.
-- Never paste a token into a shared room, public issue, source file, or screenshot.
-- Log out or remove the saved connection when you no longer need it.
-- Treat any browser session or device that stores a token as sensitive.
-
-GitHub API access is optional and requires network connectivity.
-
----
-
-## 🤝 Collaboration and chat
-
-n3xn has two related but distinct real-time systems: room-based VFS collaboration and public chat/voice rooms.
-
-### WSS collaboration
-
-The collaboration module connects to a configurable WebSocket or secure WebSocket relay.
-
-Example:
-
-    wss connect wss://your-relay.example/room
-
-Commands:
-
-    wss connect <wss-url> [roomPassword]
-    wss disconnect
-    wss status
-    wss chat <message>
-    wss share <vfs-path>
-    wss pull <vfs-path>
-    wss collab <text-file-path>
-    wss leave
-    wss ping
-
-Aliases include **collab** and **room**. Shortcuts include **share <path>** and **chat <message>**.
-
-Collaboration features include shared rooms and peer presence, room-password-based encryption of application messages, encrypted chat messages, file sharing and chunked transfers, live text collaboration and cursor/presence updates, filesystem push/pull, shared-file browsing, and additional real-time communication features.
-
-The relay is designed to forward messages rather than act as the VFS itself. Application payload encryption does not mean every protocol/control frame is encrypted; relay control messages such as join/leave and presence signaling may remain visible to the relay.
-
-### Public chat and voice rooms
-
-The chat module includes public rooms such as:
-
-- Global Text.
-- Global Voice.
-- Hangout.
-
-It supports room presence, chat, voice participation, and video-related participant features. The signaling URL is configurable through the relevant connection settings.
-
-<blockquote>
-<strong>Public-room privacy warning:</strong> the public chat implementation contains a built-in shared room key so anyone can join. That key is public by design; it does not provide private, member-exclusive confidentiality. Do not use public rooms for secrets, credentials, or private conversations.
-</blockquote>
-
-Voice/video features depend on browser media permissions, device support, connectivity, and relay/signaling setup. Camera and microphone access normally require a secure context (HTTPS or localhost).
-
----
-
-## 🗄️ Storage backends
-
-The storage abstraction currently includes:
-
-| Backend | Description | Persistence |
-|---|---|---|
-| idb | IndexedDB; default encrypted VFS path | Persistent browser storage |
-| opfs | Origin Private File System | Persistent browser storage |
-| cache | Cache API | Browser-managed cache; not a durable database |
-| memory | In-memory session backend | Lost when the session ends |
-
-### Storage commands
-
-    storage list
-    storage use <backend>
-    storage info
-    storage ls
-    storage meta
-    storage cat <path>
-    storage put <path> <text>
-    storage rm <path>
-    storage experimental-patch on
-    storage experimental-patch off
-
-Aliases include **idb** and **opfs**.
-
-Backend availability depends on browser support and current application configuration. The storage abstraction does not imply that every backend has identical encryption, durability, or metadata behavior. In particular, the OPFS and Cache API adapters have different storage characteristics from the normal encrypted IndexedDB file path.
-
-**Compatibility rule:** the existing IndexedDB encryption/encoding path is the v2 data-compatibility baseline. The standalone N3C1 compression helper is not currently wired into `js/db.js`; changing a compression preference does not mean existing records were migrated or that new records are compressed. Do not insert compression into the AES/base64 path without a versioned envelope, legacy read tests, round-trip tests, and import/export compatibility tests.
-
----
-
-## 🌙 Offline support and PWA
-
-n3xn is designed to be deployable as a static web application and includes a service worker.
-
-### What the service worker can cache
-
-- The application shell and local application modules.
-- Monaco editor assets.
-- Pyodide runtime assets.
-- Selected CDN resources.
-- React and other browser module dependencies.
-- Additional application pages and assets.
-
-It uses separate caches for the app shell, Monaco, Pyodide, and CDN resources. The worker also provides local URL namespaces for cached dependency resources, allowing supported features to use cached assets when the service worker controls the page.
-
-### Important offline expectations
-
-Offline support is **progressive**, not a guarantee that every feature works offline immediately.
-
-- The first visit generally needs a network connection to load the app and uncached dependencies.
-- Runtime packs can be large and may take time and storage to cache.
-- A feature works offline only if its required assets have already been cached and the browser retains them.
-- GitHub, remote URL fetching, and WSS collaboration require network access.
-- Browser storage can be cleared or evicted.
-- External fonts, modules, and third-party resources may still be requested depending on the feature.
-
-For the best experience, open the application online first, allow the service worker to install, and give selected runtime caches time to warm before testing offline.
-
-### Install as an app
-
-The repository includes a web app manifest and service-worker registration. On supported browsers, use the browser's **Install app** or **Add to Home Screen** option.
-
-The app uses standalone display settings and includes application icons.
-
----
-
-## 🎨 Settings and customization
-
-The settings system includes editor and application customization.
-
-### Themes
-
-The theme catalog includes a broad collection of application and Monaco themes, including the n3xn dark theme, OLED-style themes, and other color schemes.
-
-The current catalog source describes approximately 50 themes and pairs application CSS variables with Monaco theme identifiers. The dedicated `/settings/` page also exposes Monaco editor preferences and a CodeMirror-related editor choice/configuration path. The CodeMirror loader uses ESM imports (with a service-worker proxy path when controlled); a loader being present does not by itself prove every editor workflow is fully offline or interchangeable with Monaco.
-
-### Editor preferences
-
-Depending on the editor integration, settings include font family and size, line height and letter spacing, ligatures, minimap visibility and placement, word wrap and tab size, cursor style and blinking, line numbers and whitespace rendering, bracket pair colorization and guides, folding, sticky scroll, and suggestions.
-
-### Compression
-
-The optional N3C1 compression module provides configurable levels:
-
-    off
-    fast
-    balanced
-    max
-    ultra
-
-Compression is opt-in and defaults to **off**. The module is designed to leave legacy/unwrapped data readable and fall back safely for ordinary uncompressed payloads. Changing the setting does not automatically mean every storage path is compressed; the module must be wired into the relevant path.
-
----
-
-## 🔌 Connectors and credential safety
-
-The repository includes a dedicated `/connectors/` page and a connector registry in `js/connectors-app.js`. The current built-in list contains 16 connector types:
-
-- OpenAI, Anthropic, Google AI / Gemini, and Groq.
-- GitHub and GitLab.
-- Cloudflare Workers.
-- WSS collaboration/chat relay.
-- Custom HTTP.
-- S3-compatible storage.
-- Supabase and Firebase.
-- Discord and Telegram.
-- Notion and Spotify.
-
-The connector page provides fields for the configured service's endpoint, model, account identifier, or credential, depending on the connector. This is a configuration UI, not a universal integration guarantee: a saved connector does not automatically mean every feature in n3xn knows how to call that service.
-
-### Critical credential-storage detail
-
-**Current connector values are stored as plain JSON in browser `localStorage` under `n3xn_connectors_v1`.** Password-type inputs only mask the value on screen; they do not encrypt it. This is separate from the encrypted IndexedDB VFS file path.
-
-Until connector storage is redesigned and audited, do not save high-privilege, long-lived, or production credentials here. Prefer short-lived or narrowly scoped tokens, never commit secrets into VFS files or GitHub, and revoke any credential that may have been exposed. A browser extension, injected script, or successful XSS in the same origin may be able to read localStorage.
-
-For a production-grade connector design, credentials should be protected by a separately reviewed secret-storage strategy or kept behind a trusted server-side integration. A static browser app cannot safely conceal a service secret from the browser user or from code executing in that origin.
-
----
-
-## 🛡️ Installed-app behavior and anti-Blocksi
-
-The repository includes `js/anti-blocksi.js`, and the current main page, Settings page, and Connectors page load it. The script contains page-level detection and overlay-handling logic, with a configurable mode stored as `n3xn_cloak_mode`.
-
-This feature is experimental. It is **not** a security boundary, privacy guarantee, or dependable way to bypass school/device management, browser extensions, network filtering, or administrator policy. Installed/PWA mode does not make a page invisible to browser extensions or to the operating system. Behavior can vary across ChromeOS versions, browser policies, extension versions, and hosting origins.
-
-If the script causes a blank page, redirect loop, broken iframe, or startup failure, disable its mode or remove the script include while debugging the core app. Keep the ordinary VFS usable independently of this optional behavior.
-
----
-
-## 🎮 Minecraft client
-
-A large single-file client is present at `/mc/index.html` (approximately 25.1 MB in the current Git tree). The accompanying project discussion describes this as the preferred fast Eaglercraft 1.8 WASM-GC client, styled for n3xn.
-
-- Open it at `/mc/index.html` on the deployed site.
-- Keep the client file separate from the VFS application modules; it is a large standalone payload.
-- Offline startup depends on the browser having cached the file and any additional runtime resources the client requests.
-- Multiplayer depends on the client's supported relay/network configuration and a reachable compatible relay; a cached HTML file alone does not provide multiplayer service.
-
-The repository also contains `js/minecraft.js` for application-side Minecraft integration. The actual game client and its relay behavior should be tested in the browser and on the target deployment before being described as fully working or fully offline.
-
----
-
-## 🌐 DexX Browser and proxy engine
-
-The `/dexx/` route embeds the YukiOS-derived browser interface while using the separate DexX/Scramjet engine from [`xk234/dexx`](https://github.com/xk234/dexx) as its proxy runtime.
-
-### Integration boundaries
-
-- The YukiOS-derived browser UI owns tabs, address bar, bookmarks, history, suggestions, split view and browser controls.
-- `js/offline-proxy.js` owns the updated DexX controller bridge, route codec, Bare-Mux connection and WISP selection.
-- `dexx/scramjet.all.js`, `dexx/scramjet.sync.js` and `scramjet.wasm.wasm` are the local Scramjet runtime assets.
-- `bare-mux/` and `transport/libcurl.mjs` contain the locally vendored Bare-Mux and libcurl transport assets.
-- `sw.js` is the only service worker for the origin. It owns VFS routing, DexX proxy routes, worker initialization and cache policy. Do not register a second worker under `/dexx/` or `/scramjet/`.
-- Per-tab iframe names are stable, and restored tabs have a one-time blank-document recovery attempt.
-- Cloaked windows use the shared proxy route and the proxied-page shell controller for title, favicon and per-window controls.
+The React runner supports React **18.3.1**, JSX/TSX transformation,
+multi-file projects, VFS-relative imports, and CSS imports.
+
+``` text
+react run <entry.jsx>
+```
+
+This is a browser-based runner, **not a full Vite or Node.js
+environment**. It does not provide a Node development server or Vite
+HMR. React dependencies may be retrieved from esm.sh; do not assume a
+first-time React run is offline.
+
+### Python runtime in the main VFS
+
+The main VFS includes a Pyodide **0.26.2** integration:
+
+``` text
+python <file.py>
+python -c <code>
+python canvas
+python hide
+```
+
+Pyodide runs Python in the browser using WebAssembly. It is not a remote
+Python process or a native system Python installation. First-time
+runtime loading may require network access unless the required assets
+have already been cached.
+
+### Other language runners
+
+The language tooling includes browser-oriented support for Lua
+(Wasmoon), SQL.js, Scheme/BiwaScheme, and other workflows.
+
+C, C++, Rust, and Go project support includes project
+discovery/packaging and optional execution of a compatible prebuilt
+WebAssembly artifact. **The repository does not bundle a native compiler
+toolchain for these languages.** A source file alone does not imply it
+can be compiled in the browser.
+
+------------------------------------------------------------------------
+
+## N3XN WorkSpaces
+
+WorkSpaces are VFS-backed application projects stored under
+`/Workspaces/<id>/`. A workspace includes a `n3xn.app.json` manifest,
+project files, a storage namespace, runtime policy, and a
+capability-gated N3XN API.
+
+The host mediates file access through the root service worker and a
+message bridge. Workspace code does not receive the account password or
+encryption keys.
+
+New workspaces default to a sandboxed opaque-origin document mode. A
+trusted same-origin compatibility mode is also available, but it is
+**not a security boundary**: same-origin pages can potentially access
+origin-scoped resources.
+
+The host shell/account session must remain available while an app uses
+the VFS bridge. See [WorkSpaces architecture and
+security](docs/workspaces.md) for document modes, permissions, network
+behavior, service-worker rules, and security invariants.
+
+------------------------------------------------------------------------
+
+## HTML+ Studio
+
+HTML+ Studio lives at [`/html-editor/`](html-editor/). It is a
+multi-file website editor hosted by the main VFS shell.
+
+Current capabilities include:
+
+- Monaco editing for HTML, CSS, JavaScript, JSON, Markdown, SVG/XML,
+  TypeScript, SCSS, and related text files.
+- Multiple file tabs, dirty-state tracking, save-all, and project file
+  operations.
+- Folder/file import and ZIP export.
+- Live preview with local relative-asset mapping.
+- Desktop, tablet, and mobile preview widths.
+- Reusable page snippets and basic page-quality checks.
+- JS Paint integration for creating and inserting image assets.
+- Publishing a project as a VFS-backed WorkSpace.
+
+The legacy visual DOM editor remains available separately as **Visual
+designer**.
+
+The preview is sandboxed and is not a full server runtime. For more
+complex multi-file applications, publish or launch the project as a
+WorkSpace. See [HTML+ Studio documentation](docs/html-plus-studio.md).
+
+------------------------------------------------------------------------
+
+## DexX Browser
+
+DexX Browser is available under [`/dexx/`](dexx/). Its browser interface
+is derived from YukiOS, while its proxy runtime uses the separate
+DexX/Scramjet engine.
+
+The integration includes:
+
+- Tabbed browser UI, address/navigation controls, bookmarks, history,
+  and per-site settings.
+- Persistent per-tab proxy frames.
+- Scramjet browser/controller bundles and WASM assets.
+- Locally vendored Bare-Mux and libcurl/WISP transport assets.
+- WISP selection and failover support.
+- VFS URL schemes and integration with WorkSpaces and Cloaked windows.
+- Shared n3xn diagnostics hooks.
+
+### Service-worker ownership
+
+The root [`sw.js`](sw.js) is the service worker for the main origin and
+owns VFS routing, DexX proxy routing, worker initialization, and the
+main shell cache policy. **Do not register a second service worker under
+`/dexx/` or `/scramjet/`.**
 
 ### Network boundary
 
-The browser shell and engine assets can be cached locally. **Actual browsing is not offline:** a reachable WISP relay and network access to destination websites are still required. Static hosting serves the app and does not provide outbound TCP or operate the WISP relay. A relay can observe connection metadata and whatever its implementation permits; choose relay endpoints accordingly.
+The browser interface and proxy engine assets can be cached locally.
+Actual web browsing is not offline: it requires a reachable WISP relay
+and network access to destination websites. Static hosting serves
+application files; it does not operate the relay or provide arbitrary
+outbound TCP.
 
-The standalone DexX repository is the source for proxy-engine updates. When adapting it into n3xn, preserve VFS-specific URL schemes, the single root service worker, VFS/WorkSpaces routing, Eruda integration and the YukiOS-derived UI rather than replacing the whole VFS worker or browser shell.
+See [DexX integration notes](dexx/README.md) and the included upstream
+license/dependency notices before modifying vendored engine code.
 
-## 🐛 Debugging and diagnostics
+------------------------------------------------------------------------
 
-### Static debugger
+## Developer tools: Eruda and diagnostics
 
-Run:
+n3xn includes a locally vendored **Eruda 3.4.3** integration.
 
-    debug <file>
+- Core bundle: [`eruda/eruda.js`](eruda/eruda.js)
+- Theme stylesheet: [`eruda/n3xn-eruda.css`](eruda/n3xn-eruda.css)
+- Shared plugin loader: [`js/eruda-plugins.js`](js/eruda-plugins.js)
+- Plugin bundles: [`eruda-plugins/`](eruda-plugins/)
+- Main integration modules: `js/eruda.js`, `js/penguin-eruda.js`,
+  `js/runtime-devtools.js`, and `js/eruda-controls.js`
 
-The lightweight debugger can inspect supported file types, including JSON parsing, JavaScript/TypeScript brace mismatches, JSX/TSX transformation, Python indentation issues, and HTML closing-tag issues.
+The nine pinned browser plugins are loaded from same-origin repository
+assets:
 
-### Advanced debugger
+| Plugin              | Purpose                            |
+|---------------------|------------------------------------|
+| `eruda-code`        | Code/source inspection             |
+| `eruda-monitor`     | Runtime monitoring                 |
+| `eruda-features`    | Browser feature information        |
+| `eruda-timing`      | Timing information                 |
+| `eruda-benchmark`   | Deliberate performance benchmarks  |
+| `eruda-geolocation` | Geolocation tools                  |
+| `eruda-orientation` | Device orientation tools           |
+| `eruda-touches`     | Touch-event inspection             |
+| `eruda-vue`         | Vue inspection when Vue is present |
 
-Commands include:
+The same shared loader is used across the supported Eruda entrypoints,
+including the main integration, inspected runtime documents, and JS
+Paint integration. The service worker caches the local integration
+assets and plugin bundles.
 
-    xdebug <path>
-    xdebug <path> --live
-    xdebug live <file>
-    xdebug last
-    xdebug open
-    xdebug copy
-    xdebug fix
-    xdebug tryfix <file>
+**There is no CDN fallback for the Eruda core or its nine plugin
+bundles.** A missing local asset should be treated as an
+integration/deployment problem, not silently replaced with a third-party
+runtime copy.
 
-The advanced debugger is the legacy XDebug implementation. It uses heuristic checks and optional runtime iframe probing; it is not a real language parser or language server. The new Intelligence system is being integrated in parallel. Keep XDebug available during migration, and do not treat its heuristic output as equivalent to parser-backed diagnostics. Selected safe fixes can still be applied through **xdebug tryfix** after confirmation.
+Plugin registration does not mean every feature is automatically
+activated. Geolocation/orientation access and benchmark execution remain
+user-initiated; Vue inspection is useful only on pages that actually use
+Vue.
 
-### Project inspection
+The integration also adds n3xn/DexX-specific diagnostics and appearance
+tools. Eruda is a browser debugging console, not a security sandbox.
 
-    project stats
-    project info
-    project files
-    project tree
+Other diagnostics include:
 
-Reports can include file and directory counts, total size, extension breakdown, and a project tree.
+``` text
+debug <file>
+xdebug <path>
+xdebug <path> --live
+xdebug last
+perf
+performance
+logs on
+logs off
+logs copy
+logs clear
+```
 
-### Performance diagnostics
+`debug` performs lightweight static checks. `xdebug` is the legacy
+heuristic/runtime-probing debugger. `perf` reports browser/device and
+storage information where the browser exposes it. Use the current
+terminal `help` output for the exact command syntax.
 
-    perf
-    performance
+------------------------------------------------------------------------
 
-The performance module can report browser/device details, memory metrics where exposed, storage usage and quota, connection information, navigation timing, and active n3xn storage backend information.
+## Python Studio
 
-Some browser metrics are unavailable in some browsers. JavaScript heap metrics, for example, are not standardized across all browsers.
+Python Studio is the standalone application at [`/python/`](python/),
+with its own UI/runtime and service-worker scope.
 
-### Console capture
+It uses **Pyodide 0.26.2** in a dedicated Web Worker. It supports
+multi-file Python projects, a persistent Python console, package
+installation for compatible Pyodide packages, project import/export,
+graphics/game callbacks, and standalone HTML export.
 
-Browser console messages can be mirrored into the terminal:
+The project includes example templates such as a modular Geometry
+Dash-style platform game. The game is a single-player demo, not a
+networked multiplayer game.
 
-    logs on
-    logs off
-    logs copy
-    logs clear
+Python Studio is not native CPython: native extensions require
+compatible Pyodide wheels, and arbitrary system packages, subprocesses,
+and native binaries are not provided. Offline use requires
+warming/caching the runtime and any packages the project needs. See
+[Python Studio documentation](python/README.md).
 
-Alias: **console**. The terminal starts with console bridging enabled in the current implementation.
+------------------------------------------------------------------------
 
----
+## Dreamland Studio and other workspaces
 
-## 🧱 Project layout
+The repository includes additional browser-based applications and
+integrations:
 
-The repository is a static browser application organized around an HTML entry point, CSS, JavaScript modules, and supporting app directories.
+| Path            | Application                                |
+|-----------------|--------------------------------------------|
+| `/dreamland/`   | Dreamland playground and project templates |
+| `/html-editor/` | HTML+ Studio                               |
+| `/python/`      | Python Studio                              |
+| `/dexx/`        | DexX Browser                               |
+| `/settings/`    | Application/editor settings                |
+| `/connectors/`  | Connector configuration UI                 |
+| `/mc/`          | Minecraft client entrypoint                |
+| `/jspaint/`     | Integrated JS Paint application            |
+| `/music/`       | Music-related workspace/assets             |
 
-A simplified view of important source files:
+Some applications have their own scoped service workers or runtime
+requirements. Do not assume that caching the main VFS shell
+automatically makes every standalone app or every third-party runtime
+available offline.
 
-    n3xn-vfs/
-    ├── index.html
-    ├── sw.js
-    ├── manifest.webmanifest
-    ├── css/
-    │   ├── theme.css
-    │   ├── app.css
-    │   └── ...
-    ├── icons/
-    ├── js/
-    │   ├── app.js
-    │   ├── db.js
-    │   ├── crypto.js
-    │   ├── fs.js
-    │   ├── editor.js
-    │   ├── terminal.js
-    │   ├── runner.js
-    │   ├── python.js
-    │   ├── react-runner.js
-    │   ├── lang-runner.js
-    │   ├── game-runner.js
-    │   ├── github.js
-    │   ├── collab.js
-    │   ├── chat.js
-    │   ├── n3-site.js
-    │   ├── nexc.js
-    │   ├── xdebug.js                 # legacy debugger during migration
-    │   ├── offline-proxy.js          # DexX proxy engine bridge
-    │   ├── storage-backends.js
-    │   ├── performance.js
-    │   ├── settings-app.js
-    │   ├── connectors-app.js
-    │   ├── themes-catalog.js
-    │   ├── compress.js
-    │   ├── html-visual.js
-    │   ├── media-editor.js
-    │   ├── minecraft.js
-    │   └── ...
-    ├── intelligence/                # language detection, registry, workers, offline stores
-    ├── bare-mux/                    # local Bare-Mux runtime
-    ├── transport/                   # local WISP/libcurl transport
-    ├── dexx/                        # YukiOS-derived browser UI and Scramjet runtime
-    ├── settings/
-    ├── connectors/
-    ├── mc/
-    └── ...
+The repository also includes media editing, visual editing,
+game-running, file conversion, and related tools. Availability can
+depend on the browser, local assets, and external services.
 
-### Core module responsibilities
+------------------------------------------------------------------------
 
-| Module | Responsibility |
-|---|---|
-| app.js | Main application flow and UI bootstrapping |
-| db.js | Accounts, IndexedDB records, metadata, import/export |
-| crypto.js | Web Crypto encryption and password derivation |
-| fs.js | Virtual directory tree and file operations |
-| editor.js | Monaco editor and Intelligence model integration |
-| intelligence/ | Language detection, tool registry, model lifecycle, workers and offline stores |
-| offline-proxy.js | DexX controller, route codec and local Bare-Mux bridge |
-| dexx/ | YukiOS-derived browser UI, Scramjet runtime, settings and Cloaked shell |
-| terminal.js | Terminal, command parsing, aliases, custom commands |
-| runner.js | File execution and preview workflows |
-| python.js | Pyodide runtime integration |
-| react-runner.js | React/JSX execution |
-| lang-runner.js | Multi-language and multi-file project runner |
-| github.js | GitHub API integration |
-| collab.js | WSS filesystem collaboration |
-| chat.js | Public chat and voice-room features |
-| n3-site.js | .n3-site processing |
-| nexc.js | .nexc parsing and execution |
-| storage-backends.js | Storage backend adapters |
-| xdebug.js | Legacy heuristic debugger, pending migration to Intelligence |
-| performance.js | Device, memory, and storage diagnostics |
-| sw.js | Offline shell and dependency caching |
+## GitHub integration
 
-This is an orientation map, not an exhaustive file inventory. The repository may contain additional tools and pages.
+The terminal includes a GitHub command integration for working with
+repositories and GitHub-hosted content. It can authenticate with a
+user-supplied personal access token and supports repository/branch
+selection, browsing and pulling files, local caching, committing/pushing
+files, pull requests, issues, gists, search, stars, and remote file
+operations.
 
----
+Typical command families include:
 
-## ☁️ Deployment
+``` text
+gh help
+gh auth <token>
+gh whoami
+gh repos
+gh use <owner/repo> [branch]
+gh branches
+gh pull [path]
+gh pull-tree
+gh commit <path> [message]
+gh push-paths <file1> <file2> -m <message>
+gh prs
+gh issues
+gh search <query>
+```
 
-n3xn VFS is designed to run as a static website. The core local filesystem does not require a Node.js/Express backend.
+Use the minimum token permissions required. Treat a saved token as a
+sensitive credential, and never paste it into a public issue, shared
+room, source file, or screenshot. GitHub access requires network
+connectivity.
+
+------------------------------------------------------------------------
+
+## Connectors, collaboration, and chat
+
+### Connector configuration
+
+The `/connectors/` page contains configuration entries for services
+including AI providers, GitHub/GitLab, Cloudflare, WSS relays, custom
+HTTP endpoints, S3-compatible storage, Supabase, Firebase, Discord,
+Telegram, Notion, and Spotify.
+
+**Important credential warning:** the current connector UI stores its
+configuration as plain JSON in browser `localStorage` under
+`n3xn_connectors_v1`. Password-style fields are visually masked, but
+their values are not encrypted by that UI. This is separate from the
+encrypted VFS file storage.
+
+Do not store high-privilege, long-lived, or production secrets in
+connector settings. Prefer short-lived, narrowly scoped credentials;
+revoke credentials that may have been exposed. A static browser
+application cannot keep a service secret hidden from the browser user or
+from scripts running with access to the same origin.
+
+A configured connector is not a guarantee that every n3xn feature has a
+complete integration with that service.
+
+### WSS collaboration
+
+The collaboration module supports configurable WebSocket/WSS relays for
+room presence, chat, file sharing/transfers, filesystem push/pull, and
+live text collaboration.
+
+Example command families:
+
+``` text
+wss connect <wss-url> [roomPassword]
+wss status
+wss chat <message>
+wss share <vfs-path>
+wss pull <vfs-path>
+wss collab <text-file-path>
+wss disconnect
+```
+
+Relay availability and protocol compatibility are required. Application
+payload encryption does not imply that every relay control frame or
+metadata field is encrypted.
+
+### Public chat and voice
+
+The chat application includes public text/voice-room functionality and
+related media features. Browser media permissions, a secure context,
+compatible signaling/relay services, and network connectivity may be
+required.
+
+Public rooms are public. Do not use them for credentials, secrets, or
+private conversations.
+
+------------------------------------------------------------------------
+
+## Offline behavior and service workers
+
+The main VFS uses a root service worker to manage the application shell,
+local vendor assets, selected runtime caches, VFS routes, and
+DexX/WorkSpaces integrations.
+
+The service worker can cache or serve assets for areas such as:
+
+- Main application modules and styles.
+- Monaco and local Monaco plugin assets.
+- Eruda core, theme, and plugin bundles.
+- JSZip and other locally vendored libraries.
+- DexX/Scramjet, Bare-Mux, and transport assets.
+- Selected Python, React, and other runtime dependencies.
+- Explicitly installed Intelligence tooling such as Biome.
+
+### What offline means here
+
+- The first visit needs a network connection to retrieve anything not
+  already present.
+- Biome requires an explicit first-time installation.
+- Pyodide and other optional runtimes may need warming or package
+  downloads.
+- React and some language runners may use external package hosts when
+  their local proxy/cache path is unavailable.
+- GitHub, remote URL fetching, WSS collaboration, public chat, proxy
+  browsing, and destination websites require network access.
+- Browser storage may be cleared or evicted.
+
+The intended local-runtime policy is to use pinned same-origin assets
+once installed, and to avoid silent runtime CDN substitution for
+integrations that promise local-only assets. This is not a claim that
+every optional runtime in the repository is already fully offline.
+
+For an offline test, install/warm the exact feature first, reload the
+application, disable network access, and test that feature again. Check
+the browser Network panel for unexpected external requests.
+
+------------------------------------------------------------------------
+
+## Privacy and security notes
+
+n3xn is local-first, but it is not an anonymity product and cannot
+eliminate browser-origin security risks.
+
+1.  **Protect account passwords.** There is no remote password-reset
+    service.
+2.  **Back up important data.** Browser storage can be removed or
+    evicted.
+3.  **Protect credentials.** GitHub tokens and connector values must be
+    treated as secrets. Connector values are currently stored
+    unencrypted in localStorage.
+4.  **Review executable code.** Custom terminal commands, JavaScript,
+    HTML, React projects, WorkSpaces, and `.nexc` packages can execute
+    code.
+5.  **Permission prompts are not a sandbox.** A `.nexc` permission
+    prompt is a consent mechanism, not an operating-system security
+    boundary.
+6.  **Previewing is not isolation by itself.** HTML and JavaScript
+    previews can execute active content. Do not preview untrusted
+    projects in a session containing sensitive data.
+7.  **Understand workspace modes.** Sandboxed opaque-origin WorkSpaces
+    provide stronger isolation than trusted same-origin compatibility
+    mode. Same-origin pages share origin-scoped browser capabilities.
+8.  **Understand relay boundaries.** Collaboration and proxy relays can
+    observe connection metadata and protocol information available to
+    them.
+9.  **Encryption has limits.** Encryption at rest does not protect
+    plaintext while an authorized session is using it, or against a
+    compromised browser/device/extension.
+10. **Third-party services remain third parties.** Remote APIs, relays,
+    package hosts, and websites have their own policies and security
+    properties.
+
+The experimental anti-Blocksi/installed-app behavior is not a security
+feature, privacy guarantee, or dependable way to bypass browser, device,
+school, or network administration. It must not be relied on as a
+security boundary.
+
+------------------------------------------------------------------------
+
+## Deployment
+
+n3xn VFS is designed for static hosting.
 
 ### Cloudflare Pages
 
-1. Push or fork the repository to GitHub.
-2. In Cloudflare, create a Pages project connected to the repository.
-3. Choose:
+1.  Push the repository to GitHub.
+2.  Create a Cloudflare Pages project connected to the repository.
+3.  Use these settings:
 
-    Framework preset: None
-    Build command: (leave empty)
-    Build output directory: /
+``` text
+Framework preset: None
+Build command:    (leave empty)
+Build output:     /
+```
 
-4. Deploy.
+4.  Deploy the repository root.
 
-The published site must serve the repository's root files and preserve the relative directory structure.
+The deployed site must preserve the repository's directory structure and
+serve the application files directly.
 
 ### Wrangler
 
 From the repository root:
 
-    npx wrangler pages deploy . --project-name n3xn-vfs
+``` bash
+npx wrangler pages deploy . --project-name n3xn-vfs
+```
 
 ### Other static hosts
 
-The same static-site principle applies to compatible hosts such as GitHub Pages and other static hosting providers:
+A compatible static host must:
 
-- Publish the repository's application files.
-- Preserve paths and directories.
+- Publish the repository root and preserve paths.
 - Serve the site over HTTPS.
-- Ensure the host serves JavaScript modules with appropriate MIME types.
-- Avoid rewriting missing JavaScript files to an HTML fallback page; that can cause module parse errors such as **Unexpected token '<'**.
+- Serve JavaScript modules with appropriate JavaScript MIME types.
+- Preserve service-worker scope and allow the root `sw.js` to be served
+  from the origin root.
+- Avoid rewriting missing JavaScript/WASM/worker files to an HTML
+  fallback page.
 
-### HTTPS and secure contexts
+The core project does not require a package-manager build step. Do not
+add a generic build command unless the specific subsystem being changed
+introduces one.
 
-Service workers and many browser APIs require a secure context. Use HTTPS for deployed sites; localhost is generally treated as a secure development context by modern browsers.
+### Secure context
 
-### No build step
+Use HTTPS for deployed sites. Service workers, Web Crypto,
+camera/microphone access, and several browser APIs require a secure
+context. `localhost` is generally treated as secure by modern browsers.
 
-The current deployment flow is static and does not require a package-manager build command. The project loads browser dependencies at runtime and/or through its service worker. External dependency availability and caching behavior therefore matter.
+------------------------------------------------------------------------
 
----
+## Repository layout
 
-## 🔒 Privacy and security
+This is a simplified map of the current repository. It is not an
+exhaustive file listing.
 
-n3xn is **local-first**, not strictly offline-only and not a guarantee of complete anonymity.
+``` text
+n3xn-vfs/
+├── index.html                 # Main VFS shell
+├── sw.js                      # Main origin service worker
+├── manifest.webmanifest       # PWA metadata
+├── css/                       # Application styles
+├── icons/                     # App icons
+├── js/
+│   ├── app.js                 # Main application boot
+│   ├── auth.js                # Account/authentication UI
+│   ├── crypto.js              # Web Crypto helpers
+│   ├── db.js                  # Account and VFS persistence
+│   ├── fs.js                  # Virtual filesystem operations
+│   ├── opfs-storage.js        # OPFS storage integration
+│   ├── storage-backends.js    # Storage abstraction
+│   ├── editor.js              # Monaco and Intelligence integration
+│   ├── terminal.js            # Browser terminal and commands
+│   ├── runner.js              # File preview/runtime orchestration
+│   ├── python.js              # Main-shell Pyodide integration
+│   ├── react-runner.js        # React/JSX runner
+│   ├── lang-runner.js         # Additional language runners
+│   ├── github.js              # GitHub API integration
+│   ├── collab.js              # WSS collaboration
+│   ├── chat.js                # Chat and voice features
+│   ├── n3-site.js             # .n3-site processing
+│   ├── nexc.js                # .nexc package support
+│   ├── eruda.js               # Shared Eruda open/toggle API
+│   ├── eruda-plugins.js       # Shared local plugin loader
+│   ├── penguin-eruda.js       # Diagnostics capture/integration
+│   ├── runtime-devtools.js    # Per-runtime Eruda bootstrap
+│   ├── offline-proxy.js       # DexX controller/transport bridge
+│   └── version.js             # Shared application version
+├── intelligence/              # Editor tooling, workers, Biome installer
+├── plugins/monaco/            # Local Monaco plugin manifest/modules
+├── monaco/                    # Locally served Monaco assets
+├── eruda/                     # Vendored Eruda core and theme
+├── eruda-plugins/             # Nine pinned Eruda plugin bundles
+├── bare-mux/                  # Local Bare-Mux assets
+├── transport/                 # Local transport assets
+├── dexx/                      # Browser UI and Scramjet integration
+├── html-editor/               # HTML+ Studio
+├── python/                    # Python Studio
+├── dreamland/                 # Dreamland Studio
+├── jspaint/                   # JS Paint source and integration
+├── mc/                        # Minecraft client files
+├── settings/                  # Settings page
+├── connectors/                # Connector configuration page
+├── docs/                      # Architecture and subsystem documentation
+└── LICENSE                    # MIT license for the n3xn VFS core
+```
 
-### What normally stays local
+Useful subsystem documentation:
 
-- VFS files are stored in browser storage.
-- The normal IndexedDB file path encrypts file contents before storage.
-- Local account records are associated with the browser origin.
-- Core filesystem operations do not need a remote application server.
+- [WorkSpaces architecture](docs/workspaces.md)
+- [HTML+ Studio](docs/html-plus-studio.md)
+- [Offline editor stack](docs/OFFLINE-EDITOR-STACK.md)
+- [Python Studio](python/README.md)
+- [DexX integration](dexx/README.md)
+- [Eruda bundle notes](eruda/README.md)
+- [n3xn Intelligence](intelligence/README.md)
 
-### When the application uses the network
+------------------------------------------------------------------------
 
-| Feature | Network behavior |
-|---|---|
-| Core VFS | Local browser storage |
-| GitHub integration | GitHub API and raw-content endpoints |
-| WSS collaboration | Configured WebSocket/WSS relay |
-| Public chat/voice | Configured signaling/relay services |
-| Web-file commands | User-specified remote URLs |
-| Runtime dependencies | Each subsystem has its own policy; DexX engine assets are vendored locally, while optional runtimes may still need explicit cache warming or installation |
-| Fonts and optional assets | May load from external providers |
+## Browser compatibility
 
-### Security considerations
+The best-supported experience is expected in a recent Chromium-based
+browser.
 
-1. **Protect your password.** There is no server-side password recovery.
-2. **Keep backups.** Browser data can be cleared, evicted, or lost with the device.
-3. **Protect GitHub tokens.** Treat a saved PAT as a credential with the permissions you granted it.
-4. **Be careful with collaboration.** A room password protects application payloads, but relay control and signaling metadata may still be visible.
-5. **Public rooms are public.** The built-in public room key is shared by design; do not treat public chat as private.
-6. **Review executable content.** Custom commands, JavaScript, HTML, React projects, language projects, and .nexc packages can execute code.
-7. **Previewing is not sandboxing.** Browser previews and generated Blob documents can execute active code. Do not open untrusted projects in a session containing sensitive data.
-8. **Third-party resources are third parties.** CDN, font, API, relay, and remote website requests are subject to those providers' policies and security.
-9. **Encryption has boundaries.** Encryption at rest does not protect a compromised browser session, operating system, malicious extension, or device.
+| Capability                     | Requirements / caveats                                 |
+|--------------------------------|--------------------------------------------------------|
+| Core VFS                       | Modern JavaScript, Web Crypto, IndexedDB               |
+| Encrypted large-file storage   | OPFS support; fallback behavior depends on browser     |
+| Monaco                         | Modern browser and local editor assets                 |
+| Service worker/offline caching | HTTPS or localhost                                     |
+| File/directory picking         | File System Access API support varies                  |
+| Python and WASM runtimes       | WebAssembly, worker support, sufficient memory/storage |
+| Camera/microphone              | Secure context and user permission                     |
+| Collaboration                  | Network access and a compatible WSS relay              |
+| DexX browsing                  | Reachable WISP relay and destination network           |
+| Offline use                    | Exact required assets must already be cached/installed |
 
-The .nexc permission prompt is a user-consent feature, not an operating-system-grade sandbox. Likewise, application-layer encryption does not make the relay, endpoint, or browser inherently trustworthy.
+Firefox and Safari may support core workflows while differing in OPFS,
+directory picking, service-worker behavior, media APIs, and memory
+limits. Large runtimes and multiple simultaneous previews can be
+demanding on low-memory devices.
 
----
+------------------------------------------------------------------------
 
-## 🌍 Browser compatibility
+## Troubleshooting
 
-The most complete experience is expected in a recent Chromium-based browser such as Google Chrome or Microsoft Edge.
+### The page loads, but modules or assets fail
 
-| Capability | Notes |
-|---|---|
-| Core filesystem | Requires modern browser storage and Web Crypto APIs |
-| Monaco editor | Requires JavaScript and editor assets |
-| Directory import/export | Best support in Chromium browsers |
-| File System Access API | Browser-dependent |
-| OPFS | Requires browser support |
-| Service worker | Requires HTTPS or localhost |
-| Pyodide / WebAssembly | Requires compatible browser and sufficient resources |
-| Camera / microphone | Requires permissions and a secure context |
-| WSS collaboration | Requires network access and a compatible relay |
-| Offline runtime use | Requires dependencies to have been cached already |
+- Confirm the deployment contains the complete repository structure.
+- Check that failed JavaScript, worker, WASM, and CSS requests return
+  the expected file—not an HTML 404 page.
+- Verify MIME types and case-sensitive paths.
+- Inspect the browser console and Network panel.
 
-Firefox and Safari may support core functionality while differing in directory picking, storage APIs, media behavior, or other browser-specific capabilities.
+### Changes do not appear after deployment
 
-Low-memory devices may struggle with large projects, language runtimes, editor workers, or multiple simultaneous previews. Close unused previews and load large runtimes only when needed.
-
----
-
-## 🧰 Troubleshooting
-
-### The app loads, but files or modules fail
-
-- Confirm that the deployment includes the complete repository structure.
-- Check that JavaScript files return JavaScript, not an HTML 404 page.
-- Inspect the browser console for failed requests and MIME-type errors.
-- Confirm that the host preserves relative paths.
-
-### The service worker does not activate
-
-- Use HTTPS or localhost.
-- Check browser site settings and service-worker registration errors.
-- Reload after the first successful registration.
-- When testing a new deployment, stale caches may need to be cleared through the browser's site-data controls.
+- Hard-reload the page.
+- Check whether the service worker is controlling the page and serving
+  an older cache.
+- Use browser site-data/service-worker controls only when needed to
+  clear a stale test profile.
+- Confirm the deployed branch and commit are the ones you intended to
+  publish.
 
 ### A feature does not work offline
 
-- Open the application online first.
-- Allow the service worker and required runtime assets to finish caching.
-- Remember that remote APIs, GitHub, WSS, and uncached modules still need a connection.
+- First install or warm that feature while online.
+- Verify its required assets are present in the relevant cache.
+- Reload with the network disabled and test again.
+- Remember that remote APIs, relays, websites, and uncached packages
+  still require a connection.
+
+### Biome is unavailable
+
+- Use **Install tools** while online.
+- Check the install status and browser console for integrity, storage,
+  or worker errors.
+- Reload after a successful install and retry **Check** or **Format**.
+
+### Eruda plugins are missing
+
+- Confirm `/eruda/eruda.js`, `/js/eruda-plugins.js`, and all nine
+  `/eruda-plugins/*.js` files return successfully from the same origin.
+- Check the Eruda console for the plugin registration summary.
+- A complete registration reports `9/9`. Do not work around a missing
+  local bundle by adding a CDN fallback.
 
 ### Python or another runtime does not start
 
-- Check the browser console and terminal output.
-- Confirm the runtime assets can be fetched.
-- Try again after the runtime has finished loading.
-- Check available device memory and storage quota.
+- Check console/terminal output and worker errors.
+- Confirm the runtime assets can be retrieved.
+- Check browser memory and storage quota.
+- For Python Studio, use its own **Warm offline** workflow before
+  testing without a network.
 
-### GitHub requests fail
+### GitHub or collaboration requests fail
 
-- Check that the token is valid and has the required repository permissions.
-- Check GitHub API rate limits.
-- Confirm the browser can reach the GitHub API.
-- Do not share the token when asking for help.
+- Verify token permissions or relay URL/protocol.
+- Check API rate limits and network restrictions.
+- Do not share tokens or room passwords in bug reports.
 
-### Collaboration does not connect
+------------------------------------------------------------------------
 
-- Verify the WSS URL and room settings.
-- Confirm that the relay supports the expected message protocol.
-- Check network restrictions, browser console output, and relay availability.
-- Ensure that the room password matches for participants.
+## Contributing
 
----
+Bug reports, fixes, and focused improvements are welcome.
 
-## 🤝 Contributing
+1.  Work on a dedicated branch.
+2.  Keep changes scoped to the subsystem being modified.
+3.  Preserve local-asset and service-worker ownership rules.
+4.  Run syntax checks for changed JavaScript modules (for example,
+    `node --check path/to/file.js` where applicable).
+5.  Run the affected feature in a browser and inspect the console and
+    Network panel.
+6.  Test offline behavior when changing cache manifests, worker loading,
+    or runtime assets.
+7.  Describe the change and the tests performed in the pull request.
 
-Contributions, bug reports, and ideas are welcome.
+For bug reports, include browser/version, deployment URL or hosting
+type, steps to reproduce, expected behavior, actual behavior, and
+relevant sanitized console output. Remove passwords, tokens, private
+room keys, and other secrets first.
 
-1. Fork the repository.
-2. Create a branch for your change.
-3. Keep changes focused and test the affected feature in a browser.
-4. Check the browser console for errors.
-5. Open a pull request describing what changed and how it was tested.
+------------------------------------------------------------------------
 
-For bug reports, include the browser and version, deployment type, steps to reproduce, expected behavior, actual behavior, and relevant console or terminal errors. Remove tokens and other secrets first.
+## Licensing
 
-Please do not include passwords, GitHub tokens, private room passwords, or other credentials in issues or pull requests.
+The n3xn VFS core is distributed under the **MIT License**; see
+[`LICENSE`](LICENSE).
 
----
+The repository also includes third-party and adapted components with
+their own license and attribution requirements. In particular, the
+DexX-derived browser/engine code retains its GPL-3.0 terms, and the
+YukiOS-derived browser UI retains its attribution. See:
 
-## 📜 License
+- [`dexx/DEXX-LICENSE.txt`](dexx/DEXX-LICENSE.txt)
+- [`dexx/YUKIOS-LICENSE.txt`](dexx/YUKIOS-LICENSE.txt)
+- [`dexx/DEPENDENCIES.md`](dexx/DEPENDENCIES.md)
+- [`bare-mux/LICENSE.txt`](bare-mux/LICENSE.txt)
+- The license and notice files included with other vendored projects.
 
-n3xn VFS core is distributed under the **MIT License**. See [LICENSE](LICENSE). The integrated DexX-derived browser/engine code retains its upstream **GPL-3.0** terms in [dexx/DEXX-LICENSE.txt](dexx/DEXX-LICENSE.txt), and its dependency inventory is in [dexx/DEPENDENCIES.md](dexx/DEPENDENCIES.md). YukiOS-derived browser UI attribution is retained in [dexx/YUKIOS-LICENSE.txt](dexx/YUKIOS-LICENSE.txt). Third-party dependencies retain their own notices and licenses.
+Do not remove third-party notices when updating or replacing vendored
+code.
 
----
+------------------------------------------------------------------------
 
-<div align="center">
+**n3xn VFS · Local-first browser workspace**
 
-### **n3xn VFS · v4.0.102-beta**
-
-**A local-first workspace for building, running, and managing projects in your browser.**
-
-[Repository](https://github.com/xk234/n3xn-vfs) · [Issues](https://github.com/xk234/n3xn-vfs/issues) · [MIT License](LICENSE)
-
-</div>
+[Open the app](https://xvfs.pages.dev) ·
+[Source](https://github.com/xclounkit234x/n3xn-vfs) · [Report an
+issue](https://github.com/xclounkit234x/n3xn-vfs/issues)
