@@ -1143,7 +1143,7 @@ function installPenguinEruda(doc, openPanel = false) {
           try {
             const storage = assetWindow.caches || win.caches;
             if (storage && typeof storage.open === "function") {
-              const cache = await storage.open("n3xn-eruda-assets-v2");
+              const cache = await storage.open("n3xn-eruda-assets-v3");
               const cached = await cache.match(assetUrl);
               if (cached && cached.ok) {
                 const type = (cached.headers.get("content-type") || "").toLowerCase();
@@ -1180,40 +1180,45 @@ function installPenguinEruda(doc, openPanel = false) {
     };
 
     loadErudaBundle().then((source) => {
-      // Execute the fetched bundle as a nonce-authorized inline classic script.
-      // A Blob URL created in the outer shell is rewritten by Scramjet into a
-      // /dexx/blob: route, where the root SW correctly returns HTML rather than
-      // JavaScript. Inline execution avoids that URL-rewrite path entirely.
+      // Execute the locally fetched bundle through a Blob URL created in the
+      // target page's own window. The page CSP permits blob: scripts but blocks
+      // inline script text. Creating the URL in this realm avoids using an
+      // outer-shell Blob URL that Scramjet may rewrite.
+      const blob = new win.Blob([source], { type: "text/javascript" });
+      const blobUrl = win.URL.createObjectURL(blob);
       const script = doc.createElement("script");
       script.async = false;
-      script.dataset.n3xnErudaInlineBundle = "1";
-      const bootNonce = doc.querySelector(
-        'script[data-n3xn-proxy-eruda][nonce],script[data-n3xn-runtime-devtools][nonce],' +
-        'script[data-n3xn-proxy-eruda][data-nonce],script[data-n3xn-runtime-devtools][data-nonce]'
-      );
-      const inheritedNonce = bootNonce?.nonce || bootNonce?.getAttribute("data-nonce") ||
-        doc.querySelector("script[nonce]")?.nonce;
-      if (inheritedNonce) script.nonce = inheritedNonce;
-      script.textContent = source;
+      script.dataset.n3xnErudaBlobBundle = "1";
+      script.onload = () => {
+        win.URL.revokeObjectURL(blobUrl);
+        script.remove();
+        win.__penguinErudaLoading = false;
+        if (win.eruda) {
+          if (!initializeErudaHidden()) {
+            console.warn("[Penguin Pop Out] Eruda bundle executed, but initialization did not complete.");
+          } else {
+            console.info("[Penguin Pop Out] Eruda initialized in the proxied page.");
+          }
+        } else {
+          if (win.__n3xnDiagnosticCapture) win.__n3xnDiagnosticCapture.restoreToNative();
+          console.warn("[Penguin Pop Out] Local Eruda bundle loaded but did not expose window.eruda.");
+        }
+      };
+      script.onerror = () => {
+        win.URL.revokeObjectURL(blobUrl);
+        script.remove();
+        win.__penguinErudaLoading = false;
+        if (win.__n3xnDiagnosticCapture) win.__n3xnDiagnosticCapture.restoreToNative();
+        console.warn("[Penguin Pop Out] Local Eruda Blob script was blocked or failed to execute.");
+      };
+      script.src = blobUrl;
       const parent = doc.head || doc.documentElement;
       if (!parent) {
+        win.URL.revokeObjectURL(blobUrl);
         win.__penguinErudaLoading = false;
         return;
       }
       parent.appendChild(script);
-      script.remove();
-      win.__penguinErudaLoading = false;
-      if (win.eruda) {
-        if (!initializeErudaHidden()) {
-          console.warn("[Penguin Pop Out] Eruda bundle executed, but initialization did not complete.");
-        } else {
-          console.info("[Penguin Pop Out] Eruda initialized in the proxied page.");
-        }
-      } else {
-        win.__penguinErudaLoading = false;
-        if (win.__n3xnDiagnosticCapture) win.__n3xnDiagnosticCapture.restoreToNative();
-        console.warn("[Penguin Pop Out] Eruda bundle ran without exposing window.eruda; the page CSP may have blocked inline execution.");
-      }
     }).catch((error) => {
       // Opaque srcdoc sandboxes have origin "null", so a CORS fetch may be
       // rejected even though a classic script resource is permitted.
